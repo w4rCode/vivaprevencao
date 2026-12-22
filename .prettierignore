@@ -1,0 +1,6 @@
+node_modules
+dist
+package-lock.json
+*.tsbuildinfo
+apps/web/src/data/hospitais.json
+apps/web/src/data/cidades.json
