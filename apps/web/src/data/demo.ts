@@ -1,7 +1,7 @@
 import type { Patient, CareStatus, ExamEvent } from '../types';
 import { maleNames, stories } from './stories';
 
-// Fixed fictional scenario: no real identifiers, contacts, or clinical decisions.
+// Dados fictícios da demonstração.
 export const REFERENCE_DATE = '2026-12-21';
 export const units = [
   { id: 'flores', name: 'UBS Jardim das Flores', short: 'Jardim das Flores' },
@@ -49,7 +49,7 @@ const exams = [
   'Rastreamento do colo do útero',
   'Avaliação de rastreamento colorretal',
 ];
-// What people without a longer story filled in, by exam. Fictional.
+// Sintomas de quem não tem história completa.
 const reported: Record<string, string[][]> = {
   [exams[0]]: [['Dor em uma das mamas'], ['Saída de líquido pelo mamilo']],
   [exams[1]]: [['Sangramento fora da menstruação'], ['Dor na relação', 'Corrimento diferente']],
@@ -149,7 +149,7 @@ export const examEvents: ExamEvent[] = patients.flatMap((p, i) =>
   })),
 );
 
-// Entry profiles reuse people from this fictional dataset; no credentials or authentication.
+// Perfis usados na entrada.
 export const demoProfiles = {
   patient: { patientId: patients[0].id, name: patients[0].name, initials: patients[0].initials },
   team: { name: patients[1].name, initials: patients[1].initials },

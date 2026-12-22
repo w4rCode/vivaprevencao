@@ -121,7 +121,7 @@ body:has(.patient-portal) .mutation-toast {
 .about-social-links a:hover {
   background: var(--agua-clara);
 }
-/* Same weight as the other sections, but framed so nobody misses it. */
+/* Aviso importante. */
 .about-platform .about-notice {
   margin-top: 28px;
   padding: 20px 22px;

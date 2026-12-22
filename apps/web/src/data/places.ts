@@ -1,4 +1,4 @@
-// Lista do Ministério da Saúde: hospitais habilitados em oncologia no SUS (planilha atualizada em 24/07/2026).
+// Hospitais do SUS habilitados em oncologia (Ministério da Saúde, 24/07/2026).
 export const hospitalsSource = {
   page: 'https://www.gov.br/saude/pt-br/composicao/saes/cgcan/hospitais-habilitados',
   sheet:

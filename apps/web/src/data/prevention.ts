@@ -1,4 +1,4 @@
-// Regras transcritas de fontes oficiais, consultadas em 21/12/2026. Ver docs/fontes-prevencao.md.
+// Regras de prevenção. Fontes em docs/fontes-prevencao.md.
 export type Sex = 'feminino' | 'masculino';
 export type Moment = 'agora' | 'conversar' | 'depois';
 export interface ScreeningExam {

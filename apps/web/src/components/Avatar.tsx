@@ -6,7 +6,7 @@ export const initialsOf = (name: string) =>
     .map((part) => part[0]?.toUpperCase() ?? '')
     .join('');
 
-/** Photo when the person chose one, initials otherwise. The class sets the size and colour. */
+/** Mostra a foto ou as iniciais do nome. */
 export default function Avatar({
   name,
   photo,

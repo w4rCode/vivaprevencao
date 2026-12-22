@@ -1,6 +1,6 @@
 const small = new Set(['da', 'de', 'do', 'das', 'dos', 'e']);
 
-/** "ana maria da silva" becomes "Ana Maria da Silva", however it was typed. */
+/** Coloca a primeira letra dos nomes em maiúscula. */
 export const properName = (name: string) =>
   name
     .trim()

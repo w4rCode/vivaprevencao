@@ -201,7 +201,7 @@ export default function App({
           : tab === 'exams'
             ? 'Exames pendentes'
             : 'Quem precisa de atenção';
-  // Without a search the list stays short; the search reaches everyone.
+  // Lista com no máximo 3 páginas; a busca mostra todos.
   const shown = query.trim() || tab === 'closed' ? filtered : mixedByUrgency(filtered, reports);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages);

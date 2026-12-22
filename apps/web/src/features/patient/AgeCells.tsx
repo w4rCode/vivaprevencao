@@ -18,7 +18,7 @@ const itemsAt = (age: number, sex: Sex) =>
 const LEVELS = 5;
 const levelAt = (age: number, sex: Sex) => Math.min(LEVELS, Math.max(1, examsAt(age, sex))) - 1;
 
-// Page background for each level. From DARK_FROM on, the page text turns light (see patient.css).
+// Cor de fundo da página para cada idade.
 const PAGE_TINT = ['#efece2', '#c9e9df', '#196a5d', '#0f5049', '#092f2a'];
 const DARK_FROM = 2;
 const paintPage = (level: number) => {

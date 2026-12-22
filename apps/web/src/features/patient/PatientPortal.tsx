@@ -81,7 +81,7 @@ export default function PatientPortal({
   onReport: (report: Report) => void;
   onDeleteReport?: (id: string) => void;
   visitor?: Visitor | null;
-  /** Edits made to the demo profile when nobody answered the questions. */
+  /** Dados editados pelo visitante. */
   guest?: Visitor | null;
   onPerson?: (person: Visitor) => void;
 }) {
@@ -111,7 +111,7 @@ export default function PatientPortal({
       notifyAction(`Lembrete “${entry.title}” apagado.`);
     },
   };
-  // Signs marked in "Tipos de câncer" and not saved yet: line -> marked or not.
+  // Sinais marcados e ainda não salvos.
   const [draft, setDraft] = usePersisted<Record<string, boolean>>(`sinais:${owner}`, {});
   const [place, setPlace] = useState<Place | null>((visitor ?? guest)?.place ?? defaultPlace);
   const [noted, setNoted] = useState<{ key: number } | null>(null);

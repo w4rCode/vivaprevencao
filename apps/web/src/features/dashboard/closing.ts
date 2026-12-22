@@ -1,4 +1,4 @@
-/** How the team closed someone's follow-up. Lives only in the memory of this page. */
+/** Motivos para encerrar um acompanhamento. */
 export interface Closing {
   kind: 'concluido' | 'excluido';
   reason: string;

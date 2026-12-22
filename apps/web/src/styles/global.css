@@ -1405,7 +1405,7 @@ td small {
   }
 }
 
-/* Logo: the small dot travels around the ring. */
+/* Logo animado. */
 .brand-mark {
   overflow: visible;
 }
@@ -1415,7 +1415,7 @@ td small {
   animation: orbit 14s linear infinite;
 }
 
-/* Soft green smoke drawn by a tiny shader at low resolution behind everything. */
+/* Fundo de fumaça. */
 .smoke {
   position: fixed;
   inset: 0;
@@ -1430,7 +1430,7 @@ td small {
   opacity: 1;
 }
 
-/* Clicking a cell floods the screen with its colour before the history opens. */
+/* Animação ao abrir um paciente. */
 .cell-flood {
   position: fixed;
   z-index: 40;
@@ -1455,7 +1455,7 @@ td small {
   }
 }
 
-/* Light entrance motion: opacity and transform only. */
+/* Animação de entrada. */
 @keyframes rise {
   from {
     opacity: 0;
@@ -1551,7 +1551,7 @@ td small {
   color: var(--suave);
 }
 
-/* A patient opened from a cell: the screen keeps the cell colour, the card is white. */
+/* Paciente aberto pela célula. */
 .dialog.tinted {
   background: #fff;
   box-shadow: 0 24px 60px rgb(13 31 28 / 0.28);
@@ -1569,7 +1569,7 @@ td small {
   background: rgb(13 31 28 / 0.78);
 }
 
-/* Age cell flood: grows from the click, then fades once the page has taken the colour. */
+/* Animação das células de idade. */
 .cell-flood.soft {
   animation:
     flood-grow 0.45s cubic-bezier(0.55, 0, 0.3, 1) forwards,

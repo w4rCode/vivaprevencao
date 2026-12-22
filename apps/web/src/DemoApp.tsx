@@ -20,7 +20,7 @@ import './styles/profile.css';
 import { moveSaved, usePersisted } from './components/usePersisted';
 import { notifyAction } from './components/ActionNotice';
 
-/** Whoever enters without answering sees the demo patient, who already keeps a diary. */
+/** Anotações da paciente de exemplo, para quem entra como visitante. */
 const demoNotes: ConsultationNotes = {
   ...emptyNotes,
   diary: demoDiary,
@@ -49,7 +49,7 @@ function Pages({ notify }: { notify: (text: string) => void }) {
   const own = useMemo(() => (guest ? ownPatient(guest) : undefined), [guest]);
   const savePerson = (next: Visitor) => {
     const [from, to] = [personKey(visitor), personKey(visitor ? next : null)];
-    // The first time someone replaces the example person with their own data, the diary restarts.
+    // Zera o diário quando a pessoa coloca os próprios dados.
     const example = ({ name, age }: { name: string; age: number }) =>
       name === patients[0].name && age === patients[0].age;
     const ownData = !visitor && example(guest ?? patients[0]) && !example(next);

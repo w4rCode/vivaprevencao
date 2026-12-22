@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
 
-/** Opens a dialog with a circle that grows from the button. Skipped for reduced motion. */
+/** Animação do círculo que abre as janelas. */
 export function useFlood() {
   const [open, setOpen] = useState(false);
   const [flood, setFlood] = useState<{ x: number; y: number; reach: number } | null>(null);

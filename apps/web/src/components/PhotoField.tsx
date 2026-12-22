@@ -4,7 +4,7 @@ import Avatar from './Avatar';
 
 const SIDE = 320;
 
-/** Crops the picture to a small square in the browser. Nothing is uploaded. */
+/** Corta a foto em um quadrado, no próprio navegador. */
 async function readPhoto(file: File) {
   const image = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const side = Math.min(image.width, image.height);

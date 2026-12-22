@@ -3,7 +3,7 @@ import type { Visitor } from '../entry/Welcome';
 import type { Patient } from '../../types';
 import { initialsOf } from '../../components/Avatar';
 
-/** Demo patient with the photo and data the person edited. */
+/** Junta os dados editados à paciente de exemplo. */
 export const ownPatient = (guest: Visitor): Partial<Patient> => ({
   id: demoProfiles.patient.patientId,
   name: guest.name,
@@ -14,7 +14,7 @@ export const ownPatient = (guest: Visitor): Partial<Patient> => ({
 
 export function getPortalRecord(visitor: Visitor | null) {
   if (!visitor) return { ...getPatientDemo(demoProfiles.patient.patientId)!, isExample: true };
-  // A visitor is a separate, empty local profile. Never attach a demo person's records.
+  // Quem se identifica começa com o perfil vazio.
   const patient: Patient = {
     id: 'visitante-local',
     name: visitor.name,

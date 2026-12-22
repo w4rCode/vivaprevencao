@@ -47,7 +47,7 @@ export function selectExamEvents(events: ExamEvent[], filters: Filters, cohort: 
   );
 }
 export function csvCell(value: string) {
-  // Neutralize spreadsheet formulas even if the current dataset is fictional.
+  // Impede fórmulas na planilha exportada.
   const safe = /^[=+@\-\t\r]/.test(value) ? `'${value}` : value;
   return `"${safe.replaceAll('"', '""')}"`;
 }

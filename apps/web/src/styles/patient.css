@@ -1,4 +1,4 @@
-/* Patient and entry layouts extend the existing global.css design system. */
+/* Área do paciente e entrada. */
 .portal-header {
   display: flex;
   align-items: center;
@@ -285,7 +285,7 @@
   }
 }
 
-/* Calendar shared by the team agenda and the patient area. */
+/* Calendário. */
 .calendar {
   width: 100%;
   max-width: 380px;
@@ -365,7 +365,7 @@
   margin-bottom: 12px;
 }
 
-/* Prevention tests. */
+/* Testes de prevenção. */
 .prevention-band {
   display: flex;
   align-items: center;
@@ -638,7 +638,7 @@
   }
 }
 
-/* Prevention journey. */
+/* Etapas da prevenção. */
 .journey {
   display: grid;
   gap: 0;
@@ -901,7 +901,7 @@ a.button {
   }
 }
 
-/* City search, in the style of the BrasilCore search box. */
+/* Busca de cidade. */
 .place-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;
@@ -1055,7 +1055,7 @@ a.button {
   font-weight: 600;
 }
 
-/* Cancer types tab. */
+/* Tipos de câncer. */
 .type-detail {
   display: grid;
   gap: 28px;
@@ -1295,7 +1295,7 @@ li.wrong .type-quiz-why svg {
   }
 }
 
-/* Centered entry cards and calendars on small screens. */
+/* Cartões de entrada no celular. */
 .entry-main {
   margin: 0 auto;
 }
@@ -1314,7 +1314,7 @@ li.wrong .type-quiz-why svg {
   }
 }
 
-/* Where to get care: UBS first, then the nearest hospitals with a map. */
+/* Onde ser atendido. */
 .care-finder {
   display: grid;
   gap: 18px;
@@ -1438,7 +1438,7 @@ li.wrong .type-quiz-why svg {
   margin-top: 4px;
 }
 
-/* Sign check inside each cancer type. */
+/* Sinais de cada tipo de câncer. */
 .sign-check {
   display: grid;
   gap: 16px;
@@ -1461,7 +1461,7 @@ li.wrong .type-quiz-why svg {
   color: var(--petroleo);
 }
 
-/* Type picker grouped by area; a single select on phones. */
+/* Seletor de tipos de câncer. */
 .type-select {
   display: none;
   font-weight: 600;
@@ -1478,7 +1478,7 @@ li.wrong .type-quiz-why svg {
   font-weight: 400;
 }
 
-/* About the platform. */
+/* Sobre a plataforma. */
 .about-platform {
   display: grid;
   gap: 28px;
@@ -1561,7 +1561,7 @@ li.wrong .type-quiz-why svg {
   background: #fff;
 }
 
-/* Patient story in the team history window. */
+/* História do paciente. */
 .story-tag {
   display: inline-block;
   margin: 4px 0 2px;
@@ -1695,7 +1695,7 @@ li.wrong .type-quiz-why svg {
   }
 }
 
-/* Map beside the hospital list; both buttons on one line. */
+/* Mapa e lista de hospitais. */
 .finder-grid {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
 }
@@ -1735,7 +1735,7 @@ li.wrong .type-quiz-why svg {
   }
 }
 
-/* Where you live: search and state on one row. */
+/* Cidade e estado. */
 .place-row {
   display: flex;
   flex-wrap: wrap;
@@ -1767,7 +1767,7 @@ li.wrong .type-quiz-why svg {
   margin-top: 28px;
 }
 
-/* Welcome questions before the entry. */
+/* Perguntas de entrada. */
 .welcome {
   min-height: 100vh;
 }
@@ -1919,7 +1919,7 @@ li.wrong .type-quiz-why svg {
   color: var(--suave);
 }
 
-/* Entry cards: the suggested one stands out. */
+/* Cartão sugerido. */
 .entry-option {
   position: relative;
 }
@@ -1940,7 +1940,7 @@ li.wrong .type-quiz-why svg {
   white-space: nowrap;
 }
 
-/* Cancer types: list on the side, detail beside it. */
+/* Lista e detalhe dos tipos de câncer. */
 .types-layout {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
@@ -2034,7 +2034,7 @@ li.wrong .type-quiz-why svg {
   }
 }
 
-/* Name chip in the entry header and the "your data" dialog. */
+/* Botão do perfil. */
 .profile-chip {
   display: inline-flex;
   align-items: center;
@@ -2159,7 +2159,7 @@ li.wrong .type-quiz-why svg {
   font-weight: 700;
 }
 
-/* Groups with more than one type open like an accordion: one at a time. */
+/* Grupos que abrem e fecham. */
 .types-nav-group h3:has(.types-nav-toggle) {
   margin: 0;
 }
@@ -2195,7 +2195,7 @@ li.wrong .type-quiz-why svg {
   display: none;
 }
 
-/* Notice shown when a marked sign is written into the consultation summary. */
+/* Aviso de sintomas salvos. */
 .note-toast {
   max-width: min(520px, calc(100% - 40px));
   border-radius: 20px;
@@ -2260,13 +2260,13 @@ li.wrong .type-quiz-why svg {
   font-weight: 600;
 }
 
-/* Questions: the smoke stays behind, slightly out of focus. */
+/* Fumaça desfocada nas perguntas. */
 .smoke.blurred {
   filter: blur(5px);
   transform: scale(1.03);
 }
 
-/* Gender choice with an "Outro" text field. */
+/* Campo de sexo. */
 .gender-field {
   margin: 0;
   padding: 0;
@@ -2297,7 +2297,7 @@ li.wrong .type-quiz-why svg {
   outline: 3px solid var(--agua-clara);
 }
 
-/* New patient form for the team. */
+/* Novo paciente. */
 .new-patient-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2328,7 +2328,7 @@ li.wrong .type-quiz-why svg {
   }
 }
 
-/* When an age cell tints the page, keep headers, tabs and text solid and readable. */
+/* Página com a cor da idade. */
 html[style*='--page-bg'] .portal-header {
   background: #fff;
 }
@@ -2365,7 +2365,7 @@ html[style*='--page-bg'] .user-avatar {
   color: var(--mata);
 }
 
-/* One-line purpose above the first question. */
+/* Frase de apresentação. */
 .welcome-purpose {
   width: min(100%, 560px);
   text-align: center;
@@ -2388,7 +2388,7 @@ html[style*='--page-bg'] .user-avatar {
   letter-spacing: 0.02em;
 }
 
-/* Prevention: what is due at the chosen age, next to the cells. */
+/* Exames da idade escolhida. */
 .journey-anchor {
   scroll-margin-top: 20px;
 }
@@ -2432,11 +2432,11 @@ html[style*='--page-bg'] .user-avatar {
   }
 }
 
-/* Two shortcuts on the home tab: exams and appointments. */
+/* Atalhos do início. */
 .portal-summary {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-/* Exams, appointments, next step and notices on one page. */
+/* Exames e consultas. */
 .record-page {
   display: grid;
   gap: 24px;
@@ -2453,7 +2453,7 @@ html[style*='--page-bg'] .user-avatar {
   margin-bottom: 20px;
 }
 
-/* Dark cells: the page takes the cell colour, loose text turns light, cards stay light. */
+/* Página escura. */
 html[data-dark-page] .portal-main {
   --tinta: #f6f4ed;
   --suave: #d5ece4;
@@ -2522,7 +2522,7 @@ html[data-dark-page] .portal-main .step-number {
   font-weight: 600;
 }
 
-/* What each patient filled in, inside the team list and profile. */
+/* Sintomas, exames e urgência na lista. */
 .patients-panel td {
   vertical-align: top;
 }
@@ -2625,7 +2625,7 @@ html[data-dark-page] .portal-main .step-number {
   font: inherit;
   font-weight: 400;
 }
-/* On the overview the returns sit below the list: calendar on the left, people on the right. */
+/* Retornos na visão geral. */
 @media (min-width: 981px) {
   .care-grid .agenda-panel:not(.full-agenda) {
     display: grid;

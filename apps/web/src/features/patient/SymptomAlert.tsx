@@ -8,7 +8,7 @@ import { ALERT_COUNT, brDate, type AlertDay } from './diaryRecords';
 const ubs = { name: 'UBS', search: 'Unidade Básica de Saúde' };
 const upa = { name: 'UPA 24 horas', search: 'UPA 24 horas' };
 
-/** Shown when a day of the diary has a serious symptom or too many of them. Points to care, never to a diagnosis. */
+/** Aviso com mapa para buscar atendimento. */
 export default function SymptomAlert({
   day,
   count,

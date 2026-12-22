@@ -1,7 +1,7 @@
 import type { Gender } from '../entry/GenderField';
 import type { SymptomEntry } from '../patient/diaryRecords';
 
-/** What a person sends from "Resumo para a UBS". Lives only in the memory of this page. */
+/** Relato que o paciente envia para a equipe. */
 export interface Report {
   id: string;
   patientId?: string;

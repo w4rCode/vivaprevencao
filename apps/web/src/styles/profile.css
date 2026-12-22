@@ -85,7 +85,7 @@ button.top-avatar {
   }
 }
 
-/* "Seus dados" and "Meu perfil" read from the left; other dialogs stay centered. */
+/* Janelas de perfil. */
 .dialog.profile-dialog,
 .dialog.profile-dialog .profile-form,
 .dialog.profile-dialog :is(p, label, legend, input, select) {
@@ -141,7 +141,7 @@ button.top-avatar {
   }
 }
 
-/* On phones and tablets the bar with the menu button stays visible while scrolling. */
+/* Menu fixo no celular. */
 @media (max-width: 980px) {
   .topbar {
     position: sticky;

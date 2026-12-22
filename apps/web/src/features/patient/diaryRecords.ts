@@ -7,7 +7,7 @@ export interface SymptomEntry {
   onset: string;
   frequency: string;
   changes: string;
-  /** Day it happened, and how much it bothered, both told by the person. */
+  /** Dia do sintoma e quanto incomodou. */
   day?: string;
   level?: Level;
 }
@@ -47,22 +47,22 @@ export function summarySymptoms(notes: { symptoms: string; diary?: SymptomEntry[
     .join('\n\n');
 }
 
-/** Symptoms by how often they were written down, most frequent first. */
+/** Conta quantas vezes cada sintoma apareceu. */
 export function symptomCounts(entries: SymptomEntry[]) {
   const counts = new Map<string, number>();
   for (const { symptom } of entries) counts.set(symptom, (counts.get(symptom) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1]);
 }
 
-/** From this many notes on the same day, the diary turns black and suggests seeking care. */
+/** Sintomas no mesmo dia para mostrar o aviso. */
 export const ALERT_COUNT = 5;
-/** Strong symptoms weigh more: this many on the same day already ask for care. */
+/** Sintomas fortes no mesmo dia para mostrar o aviso. */
 export const STRONG_COUNT = 3;
 
 const SERIOUS =
   /sangr|sangue|hemorragia|falta de ar|dificuldade (para|de) respirar|desmai|convuls|dor (muito )?(forte )?no peito|confusao mental/;
 
-/** Symptoms that should be seen by a professional even when they happen once. */
+/** Identifica sintomas graves, como sangramento. */
 export const isSerious = (symptom: string) => {
   const text = symptom
     .trim()
@@ -76,7 +76,7 @@ export interface AlertDay {
   day: string;
   count: number;
   strong: number;
-  /** Names of the serious symptoms of the day. */
+  /** Sintomas graves do dia. */
   serious: string[];
 }
 
@@ -88,7 +88,7 @@ function alertOf(day: string, list: SymptomEntry[]): AlertDay | null {
     : null;
 }
 
-/** 0 (nothing) to 6 grows with every symptom and how strong it was; 7 is the alert day. */
+/** Cor do dia: 0 vazio, 1 a 6 mais escuro, 7 preto. */
 export const shadeOf = (list: SymptomEntry[] = []) =>
   alertOf('', list)
     ? 7
@@ -97,7 +97,7 @@ export const shadeOf = (list: SymptomEntry[] = []) =>
         list.reduce((sum, { level = 1 }) => sum + level, 0),
       );
 
-/** Days that ask for care, latest first. */
+/** Dias que pedem atendimento. */
 export function alertDays(entries: SymptomEntry[]) {
   const days = new Map<string, SymptomEntry[]>();
   for (const entry of entries)
@@ -108,7 +108,7 @@ export function alertDays(entries: SymptomEntry[]) {
     .sort((a, b) => b.day.localeCompare(a.day));
 }
 
-/** The alert to show after saving: a day that just reached it, or a new serious symptom. */
+/** Decide se o aviso aparece depois de salvar. */
 export function newAlert(before: SymptomEntry[], after: SymptomEntry[], day: string) {
   const alert = alertDays(after).find((item) => item.day === day);
   const old = alertDays(before).find((item) => item.day === day);
@@ -128,7 +128,7 @@ export const addDays = (day: string, amount: number) => {
   return date.toISOString().slice(0, 10);
 };
 
-/** 53 weeks, Sunday to Saturday, ending in the week of the last day. */
+/** Monta as 53 semanas do calendário. */
 export function calendarWeeks(end: string) {
   const start = addDays(end, -new Date(`${end}T12:00:00Z`).getUTCDay() - 52 * 7);
   return Array.from({ length: 53 }, (_, week) =>

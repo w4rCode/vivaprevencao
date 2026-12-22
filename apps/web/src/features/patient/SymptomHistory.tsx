@@ -31,7 +31,7 @@ const steps: Record<string, number> = {
   ArrowRight: 7,
 };
 
-/** Today, never before the date of the fictional scenario. */
+/** Data de hoje. */
 export const today = () => {
   const now = new Date();
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
@@ -47,7 +47,7 @@ export default function SymptomHistory({
   children,
 }: {
   entries: SymptomEntry[];
-  /** The person writing the diary picks a day to fill in. The team only reads. */
+  /** Ação ao tocar em um dia. */
   onPick?: (day: string, empty: boolean) => void;
   actions?: (entry: SymptomEntry) => ReactNode;
   children?: ReactNode;
@@ -65,7 +65,7 @@ export default function SymptomHistory({
       if (entry.day) map.set(entry.day, [...(map.get(entry.day) ?? []), entry]);
     return map;
   }, [entries]);
-  // Starts on the most recent days. Waits because a dialog opens after its content mounts.
+  // Abre o calendário nos dias mais recentes.
   useEffect(() => {
     const id = setTimeout(() => {
       if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;

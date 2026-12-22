@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 const query = '(max-width: 980px)';
 
-/** Side navigation shared by the patient and team areas: fixed on wide screens, a drawer on small ones. */
+/** Menu lateral: fixo no computador, gaveta no celular. */
 export function useSideMenu() {
   const [open, setOpen] = useState(false);
   const [small, setSmall] = useState(

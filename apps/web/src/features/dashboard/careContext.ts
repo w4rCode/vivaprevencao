@@ -2,7 +2,7 @@ import type { Patient } from '../../types';
 import type { Report } from '../reports/types';
 import { symptomsOf } from './intake';
 
-/** Narrative only: does not determine diagnosis, screening eligibility or urgency. */
+/** Texto de contexto do paciente para a equipe. */
 export function careContext(patient: Patient, report?: Report) {
   const symptoms = symptomsOf(patient, report);
   if (report)

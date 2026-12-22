@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 const PREFIX = 'viva:';
 
-/** useState that survives changing pages and reloading. The browser erases it when the tab closes. */
+/** Guarda os dados até a aba ser fechada. */
 export function usePersisted<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => {
     try {
@@ -16,13 +16,13 @@ export function usePersisted<T>(key: string, initial: T) {
     try {
       sessionStorage.setItem(PREFIX + key, JSON.stringify(value));
     } catch {
-      // Storage blocked or full: the data still works while the page is open.
+      // Sem espaço para salvar: segue só na memória.
     }
   }, [key, value]);
   return [value, setValue] as const;
 }
 
-/** Moves what one person saved to their new name, or erases it when there is no new name. */
+/** Passa os dados salvos para o novo nome ou apaga. */
 export function moveSaved(from: string, to?: string) {
   if (from === to) return;
   try {
@@ -32,6 +32,6 @@ export function moveSaved(from: string, to?: string) {
       sessionStorage.removeItem(key);
     }
   } catch {
-    // Nothing was saved.
+    // Nada para mover.
   }
 }

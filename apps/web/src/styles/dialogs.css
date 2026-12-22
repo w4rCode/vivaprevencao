@@ -1,4 +1,4 @@
-/* Shared alignment for every modal, including future dialogs. */
+/* Janelas. */
 .dialog {
   text-align: center;
 }
@@ -105,7 +105,7 @@
   margin-inline: auto;
 }
 
-/* The history keeps an editorial alignment; other modals remain centered. */
+/* Janela de histórico. */
 .dialog.history-dialog,
 .dialog.history-dialog p,
 .dialog.history-dialog h2,

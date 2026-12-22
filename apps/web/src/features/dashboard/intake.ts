@@ -16,7 +16,7 @@ for (const event of examEvents)
   if (event.date <= REFERENCE_DATE && event.date > (lastExam.get(event.patientId) ?? ''))
     lastExam.set(event.patientId, event.date);
 
-/** Free text first; when only the diary was filled in, what appears most in it. */
+/** Sintomas do relato: texto escrito ou os mais comuns do diário. */
 export function reportSymptoms({ symptoms, diary = [] }: Pick<Report, 'symptoms' | 'diary'>) {
   const written = lines(symptoms);
   return written.length
@@ -26,7 +26,7 @@ export function reportSymptoms({ symptoms, diary = [] }: Pick<Report, 'symptoms'
         .map(([name]) => name);
 }
 
-/** What the person filled in: symptoms only, without "Nenhum…" placeholders. */
+/** Sintomas que a pessoa informou. */
 export function symptomsOf(patient: Patient, report?: Report) {
   const sent = report ? reportSymptoms(report) : [];
   if (sent.length) return sent;
@@ -38,7 +38,7 @@ export interface ExamItem {
   date: string;
   done: boolean;
 }
-/** Latest exam done and the next one waiting. */
+/** Último exame feito e o próximo. */
 export function examsOf(patient: Patient): ExamItem[] {
   const sessions = patient.story?.sessions ?? [];
   if (sessions.length) {
@@ -57,7 +57,7 @@ export function examsOf(patient: Patient): ExamItem[] {
   ];
 }
 
-/** Order of the queue, not a medical classification: symptom + open step, one of them, none. */
+/** Ordem da fila: sintoma + pendência = alta; um dos dois = média; nenhum = baixa. */
 export function urgencyOf(patient: Patient, report?: Report): Urgency {
   const felt = symptomsOf(patient, report).length > 0;
   const open = patient.status !== 'em-dia';
@@ -65,11 +65,11 @@ export function urgencyOf(patient: Patient, report?: Report): Urgency {
 }
 export const byUrgency = (reports: Report[]) => (a: Patient, b: Patient) =>
   order[urgencyOf(a, reportOf(reports, a))] - order[urgencyOf(b, reportOf(reports, b))];
-/** Rows per page and how many people the list shows without a search: 3 short pages. */
+/** Tamanho da lista: 3 páginas de 5 pessoas. */
 export const PAGE_SIZE = 5;
 export const LIST_LIMIT = PAGE_SIZE * 3;
 
-/** Shares the list evenly between high, medium and low urgency, most urgent first. */
+/** Divide a lista entre urgência alta, média e baixa. */
 export function mixedByUrgency(people: Patient[], reports: Report[], limit = LIST_LIMIT) {
   const groups = (['alta', 'media', 'baixa'] as const).map((level) =>
     people.filter((patient) => urgencyOf(patient, reportOf(reports, patient)) === level),

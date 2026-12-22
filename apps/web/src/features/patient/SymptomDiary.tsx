@@ -27,7 +27,7 @@ const suggestions = [
 ];
 const blank = () => ({
   symptom: '',
-  /** Suggestions marked together, saved as one record each. */
+  /** Sintomas marcados juntos. */
   picked: [] as string[],
   day: today(),
   level: '1' as '1' | '2' | '3',
@@ -45,12 +45,12 @@ export default function SymptomDiary({
 }: {
   entries: SymptomEntry[];
   onChange: (entries: SymptomEntry[]) => void;
-  /** Whose draft this is. */
+  /** Dono do rascunho. */
   owner?: string;
   place?: Place | null;
   onPlace?: (place: Place | null) => void;
 }) {
-  // What is being written stays saved while the person visits other pages.
+  // Rascunho salvo ao trocar de página.
   const [form, setForm] = usePersisted(`anotando:${owner}`, {
     draft: blank(),
     editing: null as string | null,

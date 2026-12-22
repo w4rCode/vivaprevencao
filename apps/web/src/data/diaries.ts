@@ -2,11 +2,11 @@ import type { Level, SymptomEntry } from '../features/patient/diaryRecords';
 import { addDays } from '../features/patient/diaryRecords';
 import { patients, REFERENCE_DATE } from './demo';
 
-// Fictional symptom diaries, written to match each fictional story. Not clinical data.
+// Diários de sintomas fictícios.
 type Log = [symptom: string, level: Level, note: string];
 type Dated = [day: string, ...Log];
 
-/** Repeats the notes in order, with an uneven gap in days, from one date to another. */
+/** Repete as anotações entre duas datas. */
 function repeat(from: string, to: string, gaps: number[], logs: Log[]): Dated[] {
   const out: Dated[] = [];
   for (let day = from, i = 0; day <= to && day <= REFERENCE_DATE; i++) {
@@ -242,7 +242,7 @@ const written: Record<string, () => Dated[]> = {
   ],
 };
 
-// People without a longer story: notes that match the symptom registered by the unit.
+// Anotações de quem não tem história completa.
 const bySymptom: Record<string, Log[]> = {
   'Dor em uma das mamas': [
     ['Dor na mama', 1, 'Fraca, no fim do dia.'],
@@ -289,7 +289,7 @@ const toEntries = (id: string, dated: Dated[]): SymptomEntry[] =>
     }))
     .sort((a, b) => a.day.localeCompare(b.day));
 
-// Kept by the demo patient. The team only sees it after she sends it.
+// Diário da paciente de exemplo.
 const demoDays: Dated[] = [
   ['2026-11-09', 'Dor na mama', 1, 'Do lado direito, passou sozinha.'],
   ['2026-11-15', 'Dor na mama', 1, 'Ao deitar de bruços.'],
