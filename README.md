@@ -61,15 +61,6 @@ apps/web/src/
 └── styles/       estilos
 ```
 
-## Fontes
-
-As informações de saúde, os hospitais e as cidades vêm do INCA, do Ministério da Saúde e do IBGE, consultados em 21/12/2026. O mapa e a rota são do Google Maps. Os links estão em [docs/fontes-prevencao.md](docs/fontes-prevencao.md). O conteúdo não passou por revisão de um profissional de saúde.
-
-## Privacidade
-
-- O que a pessoa escreve fica só na aba do navegador e é apagado quando ela é fechada. As exceções são a cidade, usada na busca do Google Maps, e o resumo, se a própria pessoa decidir compartilhar.
-- As áreas do paciente e da equipe são uma demonstração, sem controle de acesso. Por isso, esta versão não deve receber dados reais.
-
 ## Como usar
 
 ### No site
@@ -89,3 +80,12 @@ npm run dev     # abre em http://127.0.0.1:5173
 npm test        # roda os testes
 npm run build   # gera o site em apps/web/dist
 ```
+
+## Fontes
+
+As informações de saúde, os hospitais e as cidades vêm do INCA, do Ministério da Saúde e do IBGE, consultados em 21/12/2026. O mapa e a rota são do Google Maps. Os links estão em [docs/fontes-prevencao.md](docs/fontes-prevencao.md). O conteúdo não passou por revisão de um profissional de saúde.
+
+## Privacidade
+
+- O que a pessoa escreve fica só na aba do navegador e é apagado quando ela é fechada. As exceções são a cidade, usada na busca do Google Maps, e o resumo, se a própria pessoa decidir compartilhar.
+- As áreas do paciente e da equipe são uma demonstração, sem controle de acesso. Por isso, esta versão não deve receber dados reais.
