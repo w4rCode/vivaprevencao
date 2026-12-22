@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Accessibility, Minus, Plus } from 'lucide-react';
 import Dialog from './Dialog';
+import { useFlood } from './useFlood';
 import '../styles/reading.css';
 
 const sizes = [100, 115, 130, 150];
 export default function ReadingControls() {
-  const [open, setOpen] = useState(false);
+  const { open, show, close, circle } = useFlood();
   const [size, setSize] = useState(0);
   const [contrast, setContrast] = useState(false);
   const [simple, setSimple] = useState(false);
@@ -24,14 +25,15 @@ export default function ReadingControls() {
     <>
       <button
         className="reading-launcher"
-        onClick={() => setOpen(true)}
+        onClick={show}
         aria-label="Abrir controles de leitura facilitada"
       >
         <Accessibility size={22} />
         <span>Leitura</span>
       </button>
+      {circle}
       {open && (
-        <Dialog title="Leitura facilitada" onClose={() => setOpen(false)}>
+        <Dialog title="Leitura facilitada" onClose={close} className="flood-dialog">
           <div className="reading-controls">
             <p>Ajuste a leitura sem perder as informações ou sair da página.</p>
             <fieldset>
@@ -88,7 +90,7 @@ export default function ReadingControls() {
             >
               Restaurar aparência padrão
             </button>
-            <button className="button primary" onClick={() => setOpen(false)}>
+            <button className="button primary" onClick={close}>
               Continuar leitura
             </button>
           </div>

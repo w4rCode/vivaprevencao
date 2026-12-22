@@ -14,12 +14,8 @@
   color: #fff;
   box-shadow: 0 3px 15px rgb(0 0 0 / 0.12);
 }
-.platform-info-launcher:hover:not(:disabled) {
+.platform-info-launcher:hover {
   background: #0a473f;
-}
-.platform-info-launcher:disabled {
-  opacity: 1;
-  cursor: wait;
 }
 body:has(.app-shell) .platform-info-launcher,
 body:has(.patient-portal) .platform-info-launcher {
@@ -35,7 +31,7 @@ body:has(.patient-portal) .mutation-toast {
   width: min(820px, calc(100% - 32px));
   background: var(--papel);
 }
-.dialog.platform-info-dialog::backdrop {
+.dialog.flood-dialog::backdrop {
   background: rgb(0 0 0 / 0.68);
   animation: info-backdrop-in 0.18s ease both;
 }
@@ -177,7 +173,7 @@ body:has(.patient-portal) .mutation-toast {
   .cell-flood.info-cell-flood {
     display: none !important;
   }
-  .dialog.platform-info-dialog::backdrop {
+  .dialog.flood-dialog::backdrop {
     animation: none !important;
   }
 }
