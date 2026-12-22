@@ -48,10 +48,8 @@ O SUS já oferece exames que ajudam a descobrir o câncer cedo. Falta a ponte: a
 
 - **React 19 + TypeScript + Vite 7**
 - **CSS próprio**, responsivo, com ícones Lucide
-- **WebGL** no fundo animado da entrada, que fica parado para quem prefere menos movimento
-- **Vitest:** 50 testes, que cobrem as regras de prevenção, o diário, a lista da equipe e o resumo
 
-O site é 100% estático: não usa servidor de aplicação, banco de dados nem login.
+O site é 100% estático: não usa servidor de aplicação, banco de dados nem login. As regras de prevenção, o diário, a lista da equipe e o resumo têm 50 testes automáticos.
 
 ```text
 apps/web/src/
