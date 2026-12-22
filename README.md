@@ -91,11 +91,3 @@ npm run dev     # abre em http://127.0.0.1:5173
 npm test        # roda os testes
 npm run build   # gera o site em apps/web/dist
 ```
-
-## Publicar na HostGator
-
-Depois de `npm run build`, envie **o conteúdo** de `apps/web/dist/` (`index.html`, `favicon.svg` e a pasta `assets/`) para `public_html` ou para uma subpasta. O site usa caminhos relativos, então funciona em qualquer pasta, sem configuração no servidor. Não envie `node_modules` nem `src`.
-
-## Próximos passos
-
-Para uso real, o projeto precisaria de login, banco de dados protegido e integração com o prontuário da unidade (por exemplo, o e-SUS APS). O planejamento dessa versão está em [docs/arquitetura.md](docs/arquitetura.md). Não foi implementado nesta entrega.
