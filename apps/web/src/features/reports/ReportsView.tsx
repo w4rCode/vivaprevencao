@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, MapPin, Search, UserPlus } from 'lucide-react';
 import { ExamList, UrgencyBadge } from '../dashboard/PatientIntake';
-import { byUrgency, examsOf, symptomsOf, urgencyOf } from '../dashboard/intake';
+import { byUrgency, examsOf, reportSymptoms, symptomsOf, urgencyOf } from '../dashboard/intake';
 import { units } from '../../data/demo';
 import { fold } from '../../data/places';
 import type { Patient } from '../../types';
 import { lines, type Report } from './types';
+import Avatar from '../../components/Avatar';
+import { diaryOf } from '../../data/diaries';
+import SymptomHistory from '../patient/SymptomHistory';
+import type { SymptomEntry } from '../patient/diaryRecords';
 import './reports.css';
+import EditReportDialog from './EditReportDialog';
+import Dialog from '../../components/Dialog';
 
 interface Item {
   key: string;
@@ -15,17 +21,13 @@ interface Item {
   sex?: string;
   place?: string;
   symptoms: string[];
+  diary: SymptomEntry[];
   questions: string[];
   patient?: Patient;
   report?: Report;
 }
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
+const photoOf = (item: Item) => item.report?.photo ?? item.patient?.photo;
 
 export default function ReportsView({
   reports,
@@ -35,6 +37,8 @@ export default function ReportsView({
   onSeen,
   onOpen,
   onRegister,
+  onUpdate,
+  onDelete,
 }: {
   reports: Report[];
   patients: Patient[];
@@ -43,8 +47,12 @@ export default function ReportsView({
   onSeen: () => void;
   onOpen: (patient: Patient) => void;
   onRegister: (report: Report) => void;
+  onUpdate: (report: Report) => void;
+  onDelete: (report: Report) => void;
 }) {
   const [chosen, setChosen] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Report | null>(null);
+  const [deleting, setDeleting] = useState<Report | null>(null);
   const detail = useRef<HTMLElement>(null);
   useEffect(onSeen, [onSeen]);
 
@@ -54,7 +62,8 @@ export default function ReportsView({
     age: report.age,
     sex: report.sex,
     place: report.place,
-    symptoms: lines(report.symptoms),
+    symptoms: reportSymptoms(report),
+    diary: report.diary ?? [],
     questions: lines(report.questions),
     patient: patients.find((p) => p.id === report.patientId),
     report,
@@ -68,6 +77,7 @@ export default function ReportsView({
       age: p.age,
       sex: p.gender,
       symptoms: symptomsOf(p),
+      diary: diaryOf(p.id),
       questions: [],
       patient: p,
     }));
@@ -101,9 +111,7 @@ export default function ReportsView({
                   setTimeout(() => detail.current?.scrollIntoView({ block: 'start' }), 40);
               }}
             >
-              <span className="reports-avatar" aria-hidden="true">
-                {initials(item.name)}
-              </span>
+              <Avatar name={item.name} photo={photoOf(item)} className="reports-avatar" />
               <span>
                 <strong>{item.name}</strong>
                 <small>{item.symptoms[0] ?? item.questions[0]}</small>
@@ -115,9 +123,7 @@ export default function ReportsView({
       </ul>
       <section className="panel reports-detail" ref={detail} aria-live="polite">
         <header>
-          <span className="reports-avatar large" aria-hidden="true">
-            {initials(current.name)}
-          </span>
+          <Avatar name={current.name} photo={photoOf(current)} className="reports-avatar large" />
           <div>
             <h2>{current.name}</h2>
             <p className="muted">
@@ -140,6 +146,16 @@ export default function ReportsView({
           </div>
         </header>
         <h3>O que a pessoa relatou</h3>
+        {current.report && (
+          <div className="diary-actions">
+            <button className="button secondary" onClick={() => setEditing(current.report!)}>
+              Editar relato
+            </button>
+            <button className="button secondary" onClick={() => setDeleting(current.report!)}>
+              Excluir relato
+            </button>
+          </div>
+        )}
         {current.symptoms.length ? (
           <ul className="reports-lines">
             {current.symptoms.map((line, i) => (
@@ -148,6 +164,12 @@ export default function ReportsView({
           </ul>
         ) : (
           <p>Nenhum sintoma informado.</p>
+        )}
+        {current.diary.length > 0 && (
+          <>
+            <h3>Diário de sintomas</h3>
+            <SymptomHistory key={current.key} entries={current.diary} />
+          </>
         )}
         {current.questions.length > 0 && (
           <>
@@ -185,6 +207,38 @@ export default function ReportsView({
           Relato da pessoa, sem diagnóstico. A equipe avalia cada caso.
         </p>
       </section>
+      {editing && (
+        <EditReportDialog
+          report={editing}
+          onClose={() => setEditing(null)}
+          onSave={(report) => {
+            onUpdate(report);
+            setEditing(null);
+          }}
+        />
+      )}
+      {deleting && (
+        <Dialog title="Excluir relato?" onClose={() => setDeleting(null)}>
+          <p>
+            Excluir o relato de {deleting.name} desta sessão? O cadastro do paciente, se houver,
+            será mantido.
+          </p>
+          <div className="diary-actions">
+            <button
+              className="button primary"
+              onClick={() => {
+                onDelete(deleting);
+                setDeleting(null);
+              }}
+            >
+              Confirmar exclusão do relato
+            </button>
+            <button className="button secondary" onClick={() => setDeleting(null)}>
+              Cancelar
+            </button>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }

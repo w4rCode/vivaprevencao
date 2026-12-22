@@ -1,0 +1,178 @@
+/* Shared alignment for every modal, including future dialogs. */
+.dialog {
+  text-align: center;
+}
+.dialog-action-feedback {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--agua-clara);
+  color: var(--mata);
+  margin-bottom: 18px;
+}
+.dialog-heading {
+  position: relative;
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: 44px;
+}
+.dialog-heading h2 {
+  margin-inline: auto;
+}
+.dialog-heading > .icon-button {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.dialog p,
+.dialog h3,
+.dialog h4,
+.dialog h5,
+.dialog label,
+.dialog legend,
+.dialog button,
+.dialog input,
+.dialog select,
+.dialog textarea {
+  text-align: center;
+}
+.dialog .profile-actions,
+.dialog .row,
+.dialog .record-meta,
+.dialog .diary-actions,
+.dialog .exam-actions {
+  justify-content: center;
+}
+.dialog .patient-summary {
+  justify-content: center;
+  flex-direction: column;
+}
+.dialog .record-meta {
+  align-items: center;
+  text-align: center;
+  gap: 12px 20px;
+}
+.dialog .record-meta > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  max-width: 100%;
+}
+@media (max-width: 720px) {
+  .dialog .record-meta {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+.dialog ul,
+.dialog ol {
+  padding-inline-start: 0;
+  list-style-position: inside;
+}
+.dialog .timeline article {
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-left: 0;
+  padding: 0 0 28px;
+  border-left: 0;
+}
+.dialog .timeline-dot {
+  position: static;
+  margin: 0 auto;
+}
+.dialog .timeline time {
+  justify-self: center;
+}
+.dialog .story-sessions li {
+  justify-content: center;
+  text-align: center;
+}
+.dialog .close-patient,
+.dialog .profile-form {
+  text-align: center;
+}
+.dialog .reading-choice {
+  justify-content: center;
+}
+.dialog .gender-field legend {
+  margin-inline: auto;
+}
+.dialog .gender-field .choice,
+.dialog .gender-field .choices {
+  justify-content: center;
+}
+.dialog .close-record {
+  margin-inline: auto;
+}
+
+/* The history keeps an editorial alignment; other modals remain centered. */
+.dialog.history-dialog,
+.dialog.history-dialog p,
+.dialog.history-dialog h2,
+.dialog.history-dialog h3,
+.dialog.history-dialog h4,
+.dialog.history-dialog h5,
+.dialog.history-dialog label,
+.dialog.history-dialog legend,
+.dialog.history-dialog button,
+.dialog.history-dialog input,
+.dialog.history-dialog select,
+.dialog.history-dialog textarea {
+  text-align: left;
+}
+.dialog.history-dialog .dialog-heading {
+  justify-content: flex-start;
+  padding-left: 0;
+}
+.dialog.history-dialog .dialog-heading h2 {
+  margin-inline: 0;
+}
+.dialog.history-dialog .patient-summary {
+  flex-direction: row;
+  justify-content: flex-start;
+}
+.dialog.history-dialog .record-meta,
+.dialog.history-dialog .record-meta > span,
+.dialog.history-dialog .row,
+.dialog.history-dialog .close-patient,
+.dialog.history-dialog .diary-actions,
+.dialog.history-dialog .story-sessions li {
+  justify-content: flex-start;
+  text-align: left;
+}
+.dialog.history-dialog ul,
+.dialog.history-dialog ol {
+  padding-left: 24px;
+  list-style-position: outside;
+}
+.dialog.history-dialog .timeline article {
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 14px;
+  margin-left: 14px;
+  padding: 0 0 24px 32px;
+  border-left: 1.5px dashed var(--mata);
+}
+.dialog.history-dialog .timeline article:last-child {
+  border-left-color: transparent;
+}
+.dialog.history-dialog .timeline-dot {
+  position: absolute;
+  left: -15px;
+  top: -2px;
+  margin: 0;
+}
+.dialog.history-dialog .timeline time {
+  justify-self: start;
+}
+.dialog.history-dialog .close-record {
+  margin-inline: 0;
+}
+@media (max-width: 720px) {
+  .dialog.history-dialog .record-meta {
+    align-items: flex-start;
+  }
+  .dialog.history-dialog .timeline article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}

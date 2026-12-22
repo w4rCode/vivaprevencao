@@ -2573,11 +2573,15 @@ html[data-dark-page] .portal-main .step-number {
   font-weight: 600;
 }
 .urgency.media {
-  background: var(--petroleo);
+  background: #a34400;
   color: #fff;
 }
 .urgency.alta {
-  background: var(--tinta);
+  background: #b42318;
+  color: #fff;
+}
+.urgency.baixa {
+  background: #18794e;
   color: #fff;
 }
 .record-urgency {

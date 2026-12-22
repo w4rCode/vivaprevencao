@@ -1,0 +1,189 @@
+.platform-info-launcher {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 35;
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 2px solid var(--mata);
+  border-radius: 50%;
+  background: var(--mata);
+  color: #fff;
+  box-shadow: 0 3px 15px rgb(0 0 0 / 0.12);
+}
+.platform-info-launcher:hover:not(:disabled) {
+  background: #0a473f;
+}
+.platform-info-launcher:disabled {
+  opacity: 1;
+  cursor: wait;
+}
+body:has(.app-shell) .platform-info-launcher,
+body:has(.patient-portal) .platform-info-launcher {
+  left: auto;
+  right: 18px;
+  bottom: 82px;
+}
+body:has(.app-shell) .mutation-toast,
+body:has(.patient-portal) .mutation-toast {
+  bottom: 148px !important;
+}
+.dialog.platform-info-dialog.wide {
+  width: min(820px, calc(100% - 32px));
+  background: var(--papel);
+}
+.dialog.platform-info-dialog::backdrop {
+  background: rgb(0 0 0 / 0.68);
+  animation: info-backdrop-in 0.18s ease both;
+}
+.cell-flood.info-cell-flood {
+  background: rgb(0 0 0 / 0.68);
+  animation:
+    flood-grow 0.45s cubic-bezier(0.55, 0, 0.3, 1) forwards,
+    info-flood-out 0.18s ease 0.43s forwards;
+}
+@keyframes info-flood-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes info-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.about-project-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--mata);
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+}
+.about-project-tag a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.about-platform .about-why h2 {
+  font-size: clamp(1.8rem, 4vw, 2.3rem);
+  margin-bottom: 18px;
+}
+.about-platform .about-audience {
+  margin-top: 20px;
+}
+.about-platform .about-audience article > svg {
+  color: var(--mata);
+  margin-bottom: 12px;
+}
+.about-platform .about-audience article > p {
+  margin-top: 12px;
+}
+.about-platform .about-audience ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.about-connection p + p {
+  margin-top: 14px;
+}
+.about-credits {
+  padding-top: 24px;
+  border-top: 1px solid var(--linha);
+}
+.about-credits > p {
+  margin-top: 12px;
+}
+.about-social-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.about-social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--mata);
+  border-radius: 999px;
+  color: var(--mata);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.about-social-links a:hover {
+  background: var(--agua-clara);
+}
+/* Same weight as the other sections, but framed so nobody misses it. */
+.about-platform .about-notice {
+  margin-top: 28px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--agua-clara);
+  color: var(--tinta);
+}
+.about-notice p {
+  margin-top: 10px;
+}
+.about-notice a {
+  color: inherit;
+  font-weight: 700;
+}
+.about-return {
+  display: flex;
+  margin: 28px auto 0;
+}
+@media (max-width: 720px) {
+  .platform-info-launcher {
+    left: 12px;
+    bottom: 12px;
+    width: 48px;
+    height: 48px;
+  }
+  body:has(.app-shell) .platform-info-launcher,
+  body:has(.patient-portal) .platform-info-launcher {
+    left: auto;
+    right: 12px;
+    bottom: 76px;
+  }
+  .platform-info-dialog .about-audience {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about-social-links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .about-project-tag {
+    font-size: 0.8rem;
+    white-space: normal;
+  }
+  .about-return {
+    width: 100%;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell-flood.info-cell-flood {
+    display: none !important;
+  }
+  .dialog.platform-info-dialog::backdrop {
+    animation: none !important;
+  }
+}
+@media print {
+  .platform-info-launcher,
+  .cell-flood.info-cell-flood {
+    display: none !important;
+  }
+}

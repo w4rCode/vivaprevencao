@@ -1,36 +1,88 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, HeartHandshake, Ribbon, UserRound, Users, X } from 'lucide-react';
 import App from './App';
 import Brand from './components/Brand';
 import SmokeBackground from './components/SmokeBackground';
 import PatientPortal from './features/patient/PatientPortal';
-import Welcome, { type Role, type Visitor } from './features/entry/Welcome';
+import Welcome, { visitorGender, type Role, type Visitor } from './features/entry/Welcome';
 import ProfileDialog from './features/entry/ProfileDialog';
-import { demoProfiles } from './data/demo';
+import { demoProfiles, patients } from './data/demo';
 import type { Report } from './features/reports/types';
 import type { Patient } from './types';
 import type { Closing } from './features/dashboard/closing';
 import { emptyNotes, type ConsultationNotes } from './features/patient/ConsultationSummary';
+import Avatar from './components/Avatar';
+import { demoDiary } from './data/diaries';
+import { ownPatient } from './features/patient/selectors';
+import { wholeNetwork, type Staff } from './features/entry/StaffProfileDialog';
 import './styles/patient.css';
+import './styles/profile.css';
+import { moveSaved, usePersisted } from './components/usePersisted';
+import { notifyAction } from './components/ActionNotice';
 
-const initials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() ?? '')
-    .join('');
+/** Whoever enters without answering sees the demo patient, who already keeps a diary. */
+const demoNotes: ConsultationNotes = {
+  ...emptyNotes,
+  diary: demoDiary,
+};
 
 function Pages({ notify }: { notify: (text: string) => void }) {
-  const [visitor, setVisitor] = useState<Visitor | null>(null);
-  const [answered, setAnswered] = useState(false);
-  const [profile, setProfile] = useState<Role | null>(null);
+  const [visitor, setVisitor] = usePersisted<Visitor | null>('visitante', null);
+  const [answered, setAnswered] = usePersisted('respondeu', false);
+  const [profile, setProfile] = usePersisted<Role | null>('area', null);
   const [editing, setEditing] = useState(false);
-  const [reports, setReports] = useState<Report[]>([]);
-  const [added, setAdded] = useState<Patient[]>([]);
-  const [closed, setClosed] = useState<Record<string, Closing>>({});
-  const [notes, setNotes] = useState<Record<string, ConsultationNotes>>({});
+  const [reports, setReports] = usePersisted<Report[]>('relatos', []);
+  const [added, setAdded] = usePersisted<Patient[]>('cadastros', []);
+  const [closed, setClosed] = usePersisted<Record<string, Closing>>('encerrados', {});
+  const [notes, setNotes] = usePersisted<Record<string, ConsultationNotes>>('anotacoes', {});
   const personKey = (who: Visitor | null) => (who ? `site-${who.name}` : 'guest');
+  const [guest, setGuest] = usePersisted<Visitor | null>('exemplo', null);
+  const [staffEdits, setStaffEdits] = usePersisted<Record<string, Partial<Staff>>>('equipe', {});
+  const isTeam = visitor?.role === 'team';
+  const staff: Staff = {
+    name: demoProfiles.team.name,
+    job: isTeam ? 'Enfermagem' : 'Enfermeira',
+    unit: wholeNetwork,
+    ...staffEdits[personKey(visitor)],
+    ...(isTeam ? { name: visitor!.name, photo: visitor!.photo } : {}),
+  };
+  const own = useMemo(() => (guest ? ownPatient(guest) : undefined), [guest]);
+  const savePerson = (next: Visitor) => {
+    const [from, to] = [personKey(visitor), personKey(visitor ? next : null)];
+    // The first time someone replaces the example person with their own data, the diary restarts.
+    const example = ({ name, age }: { name: string; age: number }) =>
+      name === patients[0].name && age === patients[0].age;
+    const ownData = !visitor && example(guest ?? patients[0]) && !example(next);
+    const reportId = visitor ? from : demoProfiles.patient.patientId;
+    const move = <T,>({ [from]: mine, ...rest }: Record<string, T>) =>
+      mine === undefined ? rest : { ...rest, [to]: mine };
+    moveSaved(from, to);
+    setNotes((all) => {
+      const mine = all[from] ?? demoNotes;
+      return ownData ? { ...all, [from]: { ...mine, diary: [] } } : move(all);
+    });
+    setStaffEdits(move);
+    setReports((list) =>
+      list.map((r) =>
+        r.id === reportId
+          ? {
+              ...r,
+              id: visitor ? to : r.id,
+              name: next.name,
+              age: next.age,
+              sex: visitorGender(next),
+              gender: visitor ? next.gender : r.gender,
+              place: `${next.place.city} (${next.place.uf})`,
+              photo: next.photo,
+              diary: ownData ? [] : r.diary,
+            }
+          : r,
+      ),
+    );
+    if (visitor) setVisitor(next);
+    else setGuest(next);
+    notify('Seus dados foram atualizados.');
+  };
   const top = () => window.scrollTo(0, 0);
   const exit = () => {
     setProfile(null);
@@ -48,7 +100,18 @@ function Pages({ notify }: { notify: (text: string) => void }) {
         <Welcome
           start={visitor}
           onDone={(next) => {
-            setVisitor(next);
+            notifyAction(
+              visitor ? 'Perfil de demonstração editado.' : 'Perfil de demonstração criado.',
+            );
+            if (!visitor) {
+              const key = personKey(next);
+              moveSaved(key);
+              setNotes(({ [key]: _old, ...rest }) => rest);
+            }
+            setVisitor({
+              ...next,
+              photo: next.name === visitor?.name ? visitor.photo : undefined,
+            });
             setAnswered(true);
             enter(next.role);
           }}
@@ -72,11 +135,15 @@ function Pages({ notify }: { notify: (text: string) => void }) {
         closed={closed}
         onClosed={setClosed}
         onExit={exit}
-        staff={
-          visitor?.role === 'team'
-            ? { name: visitor.name, initials: initials(visitor.name) }
-            : demoProfiles.team
-        }
+        staff={staff}
+        onStaff={(next) => {
+          if (visitor && isTeam) savePerson({ ...visitor, name: next.name, photo: next.photo });
+          setStaffEdits((all) => ({
+            ...all,
+            [personKey(visitor && isTeam ? { ...visitor, name: next.name } : visitor)]: next,
+          }));
+        }}
+        ownPatient={own}
       />
     );
   if (profile === 'patient')
@@ -84,18 +151,29 @@ function Pages({ notify }: { notify: (text: string) => void }) {
       <PatientPortal
         onExit={exit}
         visitor={visitor}
+        guest={guest}
+        onPerson={savePerson}
         reports={reports}
-        notes={notes[personKey(visitor)] ?? emptyNotes}
+        notes={notes[personKey(visitor)] ?? (visitor ? emptyNotes : demoNotes)}
         onNotes={(next) => setNotes((all) => ({ ...all, [personKey(visitor)]: next }))}
-        onReport={(report) =>
+        onReport={(report) => {
+          notifyAction(
+            reports.some((item) => item.id === report.id)
+              ? 'Relato enviado editado e atualizado para a equipe nesta sessão.'
+              : 'Relato criado e enviado para a equipe nesta sessão.',
+          );
           setReports((list) => [
             {
               ...report,
               patientId: report.patientId ?? list.find((r) => r.id === report.id)?.patientId,
             },
             ...list.filter((r) => r.id !== report.id),
-          ])
-        }
+          ]);
+        }}
+        onDeleteReport={(id) => {
+          setReports((list) => list.filter((item) => item.id !== id));
+          notifyAction('Relato enviado excluído. As anotações do resumo foram mantidas.');
+        }}
       />
     );
 
@@ -122,7 +200,7 @@ function Pages({ notify }: { notify: (text: string) => void }) {
             </>
           ) : (
             <>
-              Perfil de <strong>{demoProfiles.patient.name}</strong>
+              Perfil de <strong>{guest?.name ?? demoProfiles.patient.name}</strong>
             </>
           )
         ) : visitor?.role === 'team' ? (
@@ -131,7 +209,7 @@ function Pages({ notify }: { notify: (text: string) => void }) {
           </>
         ) : (
           <>
-            Perfil de <strong>{demoProfiles.team.name}</strong>, enfermeira
+            Perfil de <strong>{staff.name}</strong>, {staff.job.toLowerCase()}
           </>
         )}
       </p>
@@ -154,9 +232,13 @@ function Pages({ notify }: { notify: (text: string) => void }) {
           onClick={() => setEditing(true)}
           aria-label={visitor ? `Seus dados: ${visitor.name}` : 'Seus dados: visitante'}
         >
-          <span className="profile-chip-avatar" aria-hidden="true">
-            {visitor ? initials(visitor.name) : <UserRound size={18} />}
-          </span>
+          {visitor ? (
+            <Avatar name={visitor.name} photo={visitor.photo} className="profile-chip-avatar" />
+          ) : (
+            <span className="profile-chip-avatar" aria-hidden="true">
+              <UserRound size={18} />
+            </span>
+          )}
           {visitor ? first : 'Visitante'}
         </button>
       </header>
@@ -190,20 +272,14 @@ function Pages({ notify }: { notify: (text: string) => void }) {
           visitor={visitor}
           onClose={() => setEditing(false)}
           onSave={(next) => {
-            const [from, to] = [personKey(visitor), personKey(next)];
-            if (visitor && from !== to) {
-              setNotes(({ [from]: mine, ...rest }) => (mine ? { ...rest, [to]: mine } : rest));
-              setReports((list) =>
-                list.map((r) => (r.id === from ? { ...r, id: to, name: next.name } : r)),
-              );
-            }
-            setVisitor(next);
+            savePerson(next);
             setEditing(false);
-            notify('Seus dados foram atualizados.');
           }}
           onDelete={() => {
             const mine = reports.filter((r) => r.id.startsWith('site-'));
+            moveSaved(personKey(visitor));
             setNotes({});
+            setStaffEdits({});
             setAdded((list) => list.filter((p) => !mine.some((r) => r.patientId === p.id)));
             setReports((list) => list.filter((r) => !r.id.startsWith('site-')));
             setVisitor(null);

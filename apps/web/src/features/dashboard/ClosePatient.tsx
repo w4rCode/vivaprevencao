@@ -23,14 +23,27 @@ export default function ClosePatient({
   };
   const text = reason === OTHER_REASON ? other.trim() : reason;
 
-  if (closing)
+  if (closing && !kind)
     return (
       <div className="close-patient">
         <p>
           <strong>{closingLabels[closing.kind]}.</strong> Motivo: {closing.reason}.
         </p>
         <button className="button secondary" onClick={() => onChange(null)}>
-          <RotateCcw size={18} /> Voltar para o acompanhamento
+          <RotateCcw size={18} /> Apagar encerramento e reabrir acompanhamento
+        </button>
+        <button
+          className="text-button"
+          onClick={() => {
+            setKind(closing.kind);
+            const known = (closingReasons[closing.kind] as readonly string[]).includes(
+              closing.reason,
+            );
+            setReason(known ? closing.reason : OTHER_REASON);
+            setOther(known ? '' : closing.reason);
+          }}
+        >
+          Editar encerramento
         </button>
       </div>
     );
@@ -83,7 +96,11 @@ export default function ClosePatient({
       </p>
       <div className="row">
         <button className="button primary" type="submit">
-          {kind === 'concluido' ? 'Concluir acompanhamento' : 'Excluir paciente'}
+          {closing
+            ? 'Salvar alterações do encerramento'
+            : kind === 'concluido'
+              ? 'Concluir acompanhamento'
+              : 'Excluir paciente'}
         </button>
         <button className="button secondary" type="button" onClick={() => setKind(null)}>
           Cancelar

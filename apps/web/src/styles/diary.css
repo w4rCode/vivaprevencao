@@ -1,0 +1,369 @@
+.symptom-history {
+  --heat-0: #e3dfd1;
+  --heat-1: #b5e2d5;
+  --heat-2: #7bc9b5;
+  --heat-3: #43aa94;
+  --heat-4: #208473;
+  --heat-5: #136759;
+  --heat-6: #0c4a40;
+  --heat-7: #000;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+}
+:root[data-reading-contrast='true'] .symptom-history {
+  --heat-0: #ececec;
+  --heat-1: #a3dccb;
+  --heat-2: #63bda6;
+  --heat-3: #2b957f;
+}
+.dialog .symptom-history :is(p, h4, li, button) {
+  text-align: left;
+}
+.dialog .symptom-history :is(.heat-counts, .heat-list) {
+  padding: 0;
+  list-style: none;
+}
+.symptom-history .heat-title {
+  margin: 0;
+}
+.heat-box {
+  position: relative;
+  min-width: 0;
+}
+.heat-scroll {
+  overflow-x: auto;
+  padding: 3px 3px 8px;
+}
+.heat-grid {
+  display: grid;
+  grid-template-columns: 30px repeat(53, minmax(0, 1fr));
+  grid-template-rows: 20px repeat(7, auto);
+  gap: 3px;
+  width: 100%;
+  min-width: 772px;
+  max-width: 1043px;
+}
+.heat-month,
+.heat-weekday {
+  color: var(--suave);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+.heat-month {
+  grid-row: 1;
+  width: 0;
+  white-space: nowrap;
+}
+.heat-weekday {
+  grid-column: 1;
+  align-self: center;
+}
+.heat-day {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--heat-0);
+}
+.heat-day.level-1 {
+  background: var(--heat-1);
+}
+.heat-day.level-2 {
+  background: var(--heat-2);
+}
+.heat-day.level-3 {
+  background: var(--heat-3);
+}
+.heat-day.level-4 {
+  background: var(--heat-4);
+}
+.heat-day.level-5 {
+  background: var(--heat-5);
+}
+.heat-day.level-6 {
+  background: var(--heat-6);
+}
+.heat-day.level-7 {
+  background: var(--heat-7);
+}
+button.heat-day {
+  cursor: pointer;
+}
+button.heat-day[aria-disabled='true'] {
+  cursor: default;
+}
+button.heat-day:not([aria-disabled='true']):hover,
+button.heat-day[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--tinta);
+}
+button.heat-day:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 1px;
+}
+.heat-tip {
+  position: absolute;
+  z-index: 3;
+  width: max-content;
+  max-width: 240px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 6px));
+}
+.heat-tip strong {
+  display: block;
+}
+.heat-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--suave);
+  font-size: 0.85rem;
+}
+.heat-legend > span,
+.heat-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.heat-legend i,
+.heat-level i {
+  flex: none;
+  width: 13px;
+}
+.symptom-history .heat-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.symptom-history .heat-counts li {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--agua-clara);
+  color: var(--tinta);
+  font-size: 0.9rem;
+}
+.symptom-history .heat-list-title {
+  margin: 0;
+  font-weight: 600;
+}
+.symptom-history .heat-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.symptom-history .heat-list > li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--linha);
+}
+.heat-list time,
+.heat-no-date {
+  color: var(--suave);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.symptom-history .heat-list h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+.heat-level {
+  color: var(--suave);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.symptom-history .heat-list p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.symptom-history .diary-actions {
+  margin-top: 6px;
+}
+.symptom-history > .text-button {
+  justify-self: start;
+}
+.symptom-history .diary-form {
+  margin: 6px 0;
+}
+.symptom-history .diary-form > *,
+.diary-form-grid > * {
+  min-width: 0;
+}
+.diary-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.diary-suggestions button {
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.diary-suggestions button:hover {
+  border-color: var(--mata);
+}
+.diary-suggestions button[aria-pressed='true'] {
+  border-color: var(--mata);
+  background: var(--agua-clara);
+}
+.diary-level {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.diary-level legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+.diary-level input {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+}
+.diary-form details summary {
+  width: fit-content;
+  color: var(--mata);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.diary-form details .diary-form-grid {
+  margin-top: 12px;
+}
+.heat-list > li.print-only {
+  display: none !important;
+}
+@media (max-width: 720px) {
+  .heat-grid {
+    grid-template-columns: 30px repeat(53, 15px);
+    width: max-content;
+  }
+}
+@media (max-width: 460px) {
+  .symptom-history .heat-list > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+@media print {
+  .heat-scroll {
+    overflow: visible;
+  }
+  .heat-grid {
+    grid-template-columns: 26px repeat(53, 9px);
+    gap: 2px;
+    width: max-content;
+    min-width: 0;
+  }
+  .heat-day,
+  .heat-counts li {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .heat-list > li,
+  .heat-list > li.print-only {
+    display: grid !important;
+    break-inside: avoid;
+  }
+}
+.symptom-diary,
+.symptom-history {
+  grid-template-columns: minmax(0, 1fr);
+}
+.summary-sheet > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.symptom-history .heat-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--tinta);
+  color: #fff;
+}
+.heat-alert svg {
+  flex: none;
+}
+.symptom-history > .button {
+  justify-self: start;
+}
+.symptom-alert > * + * {
+  margin-top: 16px;
+}
+.dialog.symptom-alert,
+.dialog.symptom-alert :is(p, h3, button) {
+  text-align: left;
+}
+.dialog.symptom-alert .dialog-heading {
+  justify-content: flex-start;
+  padding-left: 0;
+}
+.dialog.symptom-alert .dialog-heading h2 {
+  margin-inline: 0;
+}
+.dialog.symptom-alert .diary-actions {
+  justify-content: flex-start;
+}
+.symptom-alert-lead {
+  font-size: 1.1rem;
+}
+.symptom-alert-urgent {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #fbeceb;
+  color: #7d2418;
+}
+.symptom-alert-urgent svg {
+  flex: none;
+  margin-top: 3px;
+}
+.symptom-alert-urgent a {
+  color: inherit;
+  font-weight: 700;
+}
+@media print {
+  .symptom-alert {
+    display: none !important;
+  }
+}
+
+.dialog.symptom-alert .care-map iframe {
+  height: 230px;
+  min-height: 0;
+}

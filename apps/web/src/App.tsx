@@ -27,6 +27,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Pencil,
   MessageSquareText,
   Search,
   SlidersHorizontal,
@@ -48,12 +49,16 @@ import { closingLabels, type Closing } from './features/dashboard/closing';
 import { ExamList, SymptomList, UrgencyBadge } from './features/dashboard/PatientIntake';
 import {
   byUrgency,
+  mixedByUrgency,
+  PAGE_SIZE,
   examsOf,
   reportOf,
   symptomsOf,
   urgencyLabels,
   urgencyOf,
 } from './features/dashboard/intake';
+import StaffProfileDialog, { type Staff } from './features/entry/StaffProfileDialog';
+import Avatar from './components/Avatar';
 import ReportsView from './features/reports/ReportsView';
 import type { Report } from './features/reports/types';
 import {
@@ -80,11 +85,13 @@ const titles: Record<View, string> = {
   agenda: 'Agenda de retornos',
   indicators: 'Indicadores por unidade',
 };
-type Modal = 'notifications' | 'about' | 'filters' | 'new' | null;
+type Modal = 'profile' | 'notifications' | 'about' | 'filters' | 'new' | null;
 
 export default function App({
   onExit,
   staff,
+  onStaff,
+  ownPatient,
   reports,
   onReports,
   added,
@@ -99,7 +106,9 @@ export default function App({
   added: Patient[];
   onAdded: Dispatch<SetStateAction<Patient[]>>;
   onExit: () => void;
-  staff: { name: string; initials: string };
+  staff: Staff;
+  onStaff: (staff: Staff) => void;
+  ownPatient?: Partial<Patient>;
 }) {
   const [view, setView] = useState<View>('overview');
   const [unitId, setUnitId] = useState('all');
@@ -112,12 +121,31 @@ export default function App({
   const [selected, setSelected] = useState<Patient | null>(null);
   const [tinted, setTinted] = useState(false);
   const [registering, setRegistering] = useState<Report | null>(null);
+  const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
   const unseen = reports.filter((report) => !report.seen).length;
   const markSeen = useCallback(
     () => onReports((list) => list.map((report) => ({ ...report, seen: true }))),
     [onReports],
   );
-  const registered = useMemo(() => [...added, ...patients], [added]);
+  const listed = useMemo(
+    () => [
+      ...added,
+      ...patients.filter((patient) => !added.some((item) => item.id === patient.id)),
+    ],
+    [added],
+  );
+  const registered = useMemo(
+    () =>
+      listed.map((p) => {
+        const own = p.id === ownPatient?.id && !added.includes(p) ? { ...p, ...ownPatient } : p;
+        const photo =
+          own.photo ??
+          reports.find((r) => r.patientId === p.id)?.photo ??
+          (p.id === ownPatient?.id ? ownPatient.photo : undefined);
+        return photo ? { ...own, photo } : own;
+      }),
+    [listed, added, ownPatient, reports],
+  );
   const everyone = useMemo(() => registered.filter((p) => !closed[p.id]), [registered, closed]);
   const ended = registered.filter((p) => closed[p.id] && (unitId === 'all' || p.unitId === unitId));
   const [read, setRead] = useState(false);
@@ -173,9 +201,11 @@ export default function App({
           : tab === 'exams'
             ? 'Exames pendentes'
             : 'Quem precisa de atenção';
-  const pages = Math.max(1, Math.ceil(filtered.length / 5));
+  // Without a search the list stays short; the search reaches everyone.
+  const shown = query.trim() || tab === 'closed' ? filtered : mixedByUrgency(filtered, reports);
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const currentPage = Math.min(page, pages);
-  const rows = filtered.slice((currentPage - 1) * 5, currentPage * 5);
+  const rows = shown.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const visits = searchPatients(cohort, query)
     .filter((p) => p.nextVisit)
     .sort((a, b) => `${a.nextVisit}${a.visitTime}`.localeCompare(`${b.nextVisit}${b.visitTime}`));
@@ -189,7 +219,7 @@ export default function App({
     setMenuOpen(false);
     setPage(1);
     setQuery('');
-    setTab('attention');
+    setTab(next === 'followups' ? 'all' : 'attention');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const setCareTab = (next: string) => {
@@ -354,10 +384,11 @@ export default function App({
       )}
       <div className="pagination">
         <span>
-          {filtered.length
-            ? `${(currentPage - 1) * 5 + 1}–${Math.min(currentPage * 5, filtered.length)}`
+          {shown.length
+            ? `${(currentPage - 1) * PAGE_SIZE + 1}–${Math.min(currentPage * PAGE_SIZE, shown.length)}`
             : '0'}{' '}
-          de {filtered.length} pacientes
+          de {shown.length} pacientes
+          {shown.length < filtered.length && '. Use a busca para encontrar os outros.'}
         </span>
         <div>
           <button
@@ -452,13 +483,23 @@ export default function App({
             <HelpCircle size={18} />
             Sobre a plataforma
           </button>
-          <div className="user-profile">
-            <span className="user-avatar">{staff.initials}</span>
+          <button
+            className="user-profile"
+            onClick={() => {
+              setMenuOpen(false);
+              setModal('profile');
+            }}
+          >
+            <Avatar name={staff.name} photo={staff.photo} className="user-avatar" />
             <div>
               <strong>{staff.name}</strong>
-              <small>Enfermeira · equipe de saúde</small>
+              <small>
+                {staff.job} · {staff.unit}
+              </small>
             </div>
-          </div>
+            <Pencil size={16} aria-hidden="true" />
+            <span className="sr-only">Editar meu perfil</span>
+          </button>
         </div>
       </aside>
       <div className="main-shell">
@@ -478,9 +519,6 @@ export default function App({
             <strong>{titles[view]}</strong>
           </div>
           <div className="topbar-actions">
-            <button className="icon-button" onClick={onExit} aria-label="Sair" title="Sair">
-              <LogOut size={20} />
-            </button>
             <label className="global-search">
               <Search size={16} />
               <input
@@ -508,9 +546,9 @@ export default function App({
               <Bell size={19} />
               {(unseen > 0 || (!read && attention.length > 0)) && <i />}
             </button>
-            <span className="top-avatar" aria-label={`Perfil de ${staff.name}`}>
-              {staff.initials}
-            </span>
+            <button className="button secondary" onClick={onExit} aria-label="Sair" title="Sair">
+              <LogOut size={18} /> Sair
+            </button>
           </div>
         </header>
         <main id="main" tabIndex={-1}>
@@ -669,6 +707,14 @@ export default function App({
               cohort={cohort}
               query={query}
               onSeen={markSeen}
+              onUpdate={(report) => {
+                onReports((list) => list.map((item) => (item.id === report.id ? report : item)));
+                notify(`Relato de ${report.name} editado.`);
+              }}
+              onDelete={(report) => {
+                onReports((list) => list.filter((item) => item.id !== report.id));
+                notify(`Relato de ${report.name} excluído.`);
+              }}
               onOpen={setSelected}
               onRegister={(report) => {
                 setRegistering(report);
@@ -755,20 +801,27 @@ export default function App({
       {modal === 'new' && (
         <NewPatientDialog
           count={added.length}
+          initialPatient={editingPatient}
           from={registering}
           onClose={() => {
             setModal(null);
             setRegistering(null);
+            setEditingPatient(null);
           }}
           onSave={(patient) => {
-            onAdded((list) => [patient, ...list]);
+            onAdded((list) => [patient, ...list.filter((item) => item.id !== patient.id)]);
             if (registering)
               onReports((list) =>
                 list.map((r) => (r.id === registering.id ? { ...r, patientId: patient.id } : r)),
               );
             setModal(null);
             setRegistering(null);
-            notify(`Cadastro de ${patient.name} feito. Já aparece nos acompanhamentos.`);
+            notify(
+              editingPatient
+                ? `Cadastro de ${patient.name} editado.`
+                : `Cadastro de ${patient.name} criado. Já aparece nos acompanhamentos.`,
+            );
+            setEditingPatient(null);
             setTinted(false);
             setSelected(patient);
           }}
@@ -779,6 +832,12 @@ export default function App({
           patient={selected}
           report={reportOf(reports, selected)}
           closing={closed[selected.id]}
+          feedback={toast}
+          onEdit={() => {
+            setEditingPatient(selected);
+            setSelected(null);
+            setModal('new');
+          }}
           onClosing={(closing) => {
             onClosed((current) => {
               const next = { ...current };
@@ -788,10 +847,12 @@ export default function App({
             });
             notify(
               !closing
-                ? `${selected.name} voltou para o acompanhamento.`
-                : closing.kind === 'concluido'
-                  ? `Acompanhamento de ${selected.name} concluído.`
-                  : `${selected.name} saiu do acompanhamento.`,
+                ? `Encerramento de ${selected.name} apagado. Paciente reaberto no acompanhamento.`
+                : closed[selected.id]
+                  ? `Encerramento de ${selected.name} editado: ${closing.reason}.`
+                  : closing.kind === 'concluido'
+                    ? `Acompanhamento de ${selected.name} concluído.`
+                    : `${selected.name} excluído do acompanhamento e mantido em Encerrados.`,
             );
             setSelected(null);
             setTinted(false);
@@ -903,9 +964,20 @@ export default function App({
             />
           </label>
           <button className="button primary" onClick={() => setModal(null)}>
-            Ver {filtered.length} resultados <ArrowRight size={16} />
+            Ver {shown.length} resultados <ArrowRight size={16} />
           </button>
         </Dialog>
+      )}
+      {modal === 'profile' && (
+        <StaffProfileDialog
+          staff={staff}
+          onClose={() => setModal(null)}
+          onSave={(next) => {
+            onStaff(next);
+            setModal(null);
+            notify('Seu perfil foi atualizado.');
+          }}
+        />
       )}
       {modal === 'about' && (
         <Dialog title="Sobre a plataforma" onClose={() => setModal(null)} wide>

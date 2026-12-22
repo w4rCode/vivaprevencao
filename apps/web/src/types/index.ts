@@ -12,6 +12,7 @@ export interface Patient {
   id: string;
   name: string;
   initials: string;
+  photo?: string;
   age: number;
   gender?: string;
   unitId: string;

@@ -1,0 +1,160 @@
+.has-photo {
+  overflow: hidden;
+}
+.has-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-field {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.photo-field p {
+  margin-top: 8px;
+  font-size: 0.92rem;
+}
+.photo-preview {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--agua);
+  color: var(--tinta);
+  font-size: 1.8rem;
+  font-weight: 600;
+}
+.photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.profile-form .profile-field > select {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--suave);
+  border-radius: 14px;
+  background: #fff;
+  font: inherit;
+  font-weight: 400;
+}
+button.user-profile {
+  width: 100%;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.user-profile > div {
+  flex: 1;
+  min-width: 0;
+}
+button.user-profile > div strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.user-profile:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.user-profile > svg {
+  flex: none;
+  color: var(--mata);
+}
+button.top-avatar {
+  padding: 0;
+  cursor: pointer;
+}
+.edit-person {
+  margin-top: 6px;
+}
+@media (max-width: 420px) {
+  .photo-field {
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .photo-preview {
+    width: 72px;
+    height: 72px;
+    font-size: 1.4rem;
+  }
+}
+
+/* "Seus dados" and "Meu perfil" read from the left; other dialogs stay centered. */
+.dialog.profile-dialog,
+.dialog.profile-dialog .profile-form,
+.dialog.profile-dialog :is(p, label, legend, input, select) {
+  text-align: left;
+}
+.dialog.profile-dialog .dialog-heading {
+  justify-content: flex-start;
+  padding-left: 0;
+}
+.dialog.profile-dialog .dialog-heading h2,
+.dialog.profile-dialog .gender-field legend {
+  margin-inline: 0;
+}
+.dialog.profile-dialog .profile-actions,
+.dialog.profile-dialog .gender-field :is(.choice, .choices) {
+  justify-content: flex-start;
+}
+.age-sex-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px;
+}
+.age-sex-row .quiz-options {
+  margin-top: 0;
+}
+.age-sex-row .quiz-options label {
+  min-height: 52px;
+}
+.age-sex-row .profile-field.short > input {
+  width: 88px;
+}
+.profile-form > .gender-note {
+  margin-top: -6px;
+}
+@media (max-width: 480px) {
+  .age-sex-row {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .age-sex-row .profile-field.short > input {
+    width: 60px;
+    padding-inline: 12px;
+  }
+  .age-sex-row .quiz-options {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .age-sex-row .quiz-options label {
+    gap: 5px;
+    padding: 8px;
+    font-size: 0.9rem;
+  }
+}
+
+/* On phones and tablets the bar with the menu button stays visible while scrolling. */
+@media (max-width: 980px) {
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    background: var(--creme);
+  }
+  html:has(.topbar) {
+    scroll-padding-top: 80px;
+  }
+}
+@media print {
+  .topbar {
+    position: static;
+  }
+}

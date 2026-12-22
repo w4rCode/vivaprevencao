@@ -1,6 +1,16 @@
 import { demoProfiles, examEvents, patients } from '../../data/demo';
 import type { Visitor } from '../entry/Welcome';
 import type { Patient } from '../../types';
+import { initialsOf } from '../../components/Avatar';
+
+/** Demo patient with the photo and data the person edited. */
+export const ownPatient = (guest: Visitor): Partial<Patient> => ({
+  id: demoProfiles.patient.patientId,
+  name: guest.name,
+  age: guest.age,
+  initials: initialsOf(guest.name),
+  photo: guest.photo,
+});
 
 export function getPortalRecord(visitor: Visitor | null) {
   if (!visitor) return { ...getPatientDemo(demoProfiles.patient.patientId)!, isExample: true };

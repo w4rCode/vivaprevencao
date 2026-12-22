@@ -22,15 +22,18 @@ No Brasil, muitos cânceres são descobertos tarde, quando o tratamento é mais 
 
 O VivaPrevenção junta os dois lados do cuidado numa página só, que abre em qualquer celular.
 
+O Resumo para a UBS também possui diário de sintomas (início, frequência e mudanças, com editar/remover). O botão **Leitura** permite ampliar texto, aumentar contraste e simplificar a visualização. As ações de criação, edição e exclusão têm notificações. Consulte o [inventário de interações e verificação](docs/revisao-interacoes.md).
+
 ### Para a pessoa (Meu cuidado)
 
-- **Quatro perguntas na entrada** (nome, idade com sexo ao nascer, cidade e como vai usar) personalizam tudo o que vem depois e levam direto à área certa, da pessoa ou da equipe. Também dá para entrar como visitante.
+- **Quatro perguntas na entrada** (nome, idade e sexo, cidade e como vai usar) personalizam tudo o que vem depois e levam direto à área certa, da pessoa ou da equipe. Também dá para entrar como visitante.
 - **Prevenção:** mostra os exames e as vacinas indicados para a idade e o sexo (mamografia, DNA-HPV, FIT, hepatite C, vacinas contra HPV e hepatite B), com o intervalo de cada um, segundo o INCA e o Ministério da Saúde. Cada regra tem o link da fonte.
 - **Tipos de câncer:** 25 tipos, organizados por grupo, com sinais, fatores de risco e como prevenir. Quem marca um sinal vê na hora onde procurar atendimento.
 - **Onde ser atendido:** busca entre as 5.571 cidades do IBGE e mostra os hospitais habilitados em oncologia no SUS mais próximos, com mapa e rota no Google Maps.
 - **Resumo para a UBS:** os sinais marcados viram frases prontas ("Paciente relatou…"), junto com nome, idade e cidade. A pessoa completa, imprime ou envia por e-mail ou WhatsApp e leva para a consulta.
 - **Exames e consultas:** exames, agenda, próximo passo e avisos na mesma página.
 - **Orientações:** como organizar o cuidado e hábitos que protegem.
+- **Diário de sintomas:** um calendário de 12 meses em que cada quadradinho é um dia, que escurece a cada sintoma anotado. Dá para anotar um ou vários de uma vez. Com 5 ou mais no mesmo dia, 3 fortes ou um sintoma grave (como sangramento ou falta de ar), o quadradinho fica preto e o site mostra no mapa onde buscar atendimento.
 - **Enviar para a equipe:** o relato escrito no Resumo aparece na área da equipe, no mesmo navegador.
 
 ### Para a equipe da UBS (Cuidado em equipe)
@@ -38,9 +41,11 @@ O VivaPrevenção junta os dois lados do cuidado numa página só, que abre em q
 - **Visão geral** com os pacientes por situação: em dia, aguardando exame, acompanhamento atrasado e encaminhamento pendente.
 - **Prioridades:** quem está com exame ou retorno atrasado aparece primeiro.
 - **Histórico de cada paciente:** como descobriu, sintomas, sessões de exames e situação atual.
-- **Lista de pacientes:** sintomas relatados, exames e urgência de cada pessoa. A urgência só organiza a fila (sintoma relatado + pendência aberta); não é avaliação médica.
+- **Lista de pacientes:** três páginas com urgência alta, média e baixa (a busca encontra todos), com sintomas relatados, exames e urgência de cada pessoa. A urgência só organiza a fila (sintoma relatado + pendência aberta); não é avaliação médica.
 - **Relatos dos pacientes:** o que cada pessoa contou para a UBS, com acesso ao perfil dela.
+- **Diário de cada paciente:** o mesmo calendário no histórico e nos relatos, com o que aconteceu em cada dia (vômito, febre, dor) e o que mais se repetiu.
 - **Concluir ou excluir:** encerra o acompanhamento com um motivo, e dá para voltar atrás em Encerrados.
+- **Foto e perfil:** a pessoa e a equipe podem colocar ou trocar a foto e editar os próprios dados. A foto não sai do navegador.
 - **Novo paciente:** cadastro com dados, unidade, exame, situação, próximo retorno e o que a pessoa sente.
 - **Agenda, indicadores por unidade e avisos internos.** Filtros por unidade e período, busca e exportação em CSV.
 
@@ -53,7 +58,7 @@ Descobrir o câncer cedo é a forma mais barata e eficaz de salvar vidas, e o SU
 - **React 19 + TypeScript**, com **Vite 7** para o build
 - **CSS próprio**, com a fonte Hanken Grotesk incluída no build e ícones Lucide
 - **WebGL** para o fundo animado da entrada (respeita quem prefere menos movimento)
-- **Vitest** para os testes (32 testes das regras de prevenção, da lista da equipe e do resumo)
+- **Vitest** para os testes (50 testes das regras de prevenção, da lista da equipe e do resumo)
 - **Dados públicos** do INCA, do Ministério da Saúde e do IBGE, guardados em arquivos JSON dentro do projeto
 - **Google Maps** incorporado para mapa e rota, sem chave de API
 - **Site 100% estático:** não tem servidor, banco de dados nem login. Roda em hospedagem compartilhada como a HostGator
@@ -64,7 +69,7 @@ As regras de prevenção, os hospitais, as cidades e os tipos de câncer vêm de
 
 ## Privacidade
 
-- Nada do que a pessoa digita sai do navegador. O relato enviado para a equipe também fica só na memória da página e some ao recarregar.
+- Nada do que a pessoa digita sai do navegador. O relato enviado para a equipe também fica salvo só nesta aba, para não se perder ao trocar de página, e é apagado quando ela é fechada.
 - Os perfis Maria Silva (paciente) e Ana Silva (enfermeira) e todos os pacientes da equipe são fictícios.
 - A separação entre a área do paciente e a da equipe é só de interface, não de segurança. Por isso esta versão nunca deve receber dados reais.
 

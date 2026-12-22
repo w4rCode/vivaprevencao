@@ -15,18 +15,21 @@ import {
   LogOut,
   Menu,
   NotebookPen,
+  Pencil,
   ShieldCheck,
   Sprout,
   X,
 } from 'lucide-react';
+import Avatar from '../../components/Avatar';
 import Brand from '../../components/Brand';
+import ProfileDialog from '../entry/ProfileDialog';
 import Dialog from '../../components/Dialog';
+import { usePersisted } from '../../components/usePersisted';
 import { useSideMenu } from '../../components/useSideMenu';
 import PatientHistoryDialog from '../dashboard/PatientHistoryDialog';
 import { statusLabels, units } from '../../data/demo';
-import { getPortalRecord } from './selectors';
+import { getPortalRecord, ownPatient } from './selectors';
 import ConsultationSummary, { type ConsultationNotes } from './ConsultationSummary';
-import { summarySymptoms } from './symptomDiary';
 import PatientAgenda, { type PatientEntry } from './PatientAgenda';
 import AboutPlatform from '../../components/AboutPlatform';
 import { defaultPlace } from '../../data/places';
@@ -40,6 +43,8 @@ import { Source } from './PreventionParts';
 import { preventionLink } from '../../data/prevention';
 import ReminderDialog from './ReminderDialog';
 import type { Report } from '../reports/types';
+import { notifyAction } from '../../components/ActionNotice';
+import ReminderEditor from './ReminderEditor';
 
 const careItems = [
   { item: 'Meu cuidado', icon: LayoutDashboard },
@@ -61,8 +66,11 @@ const date = (value: string) =>
 export default function PatientPortal({
   onExit,
   visitor = null,
+  guest = null,
+  onPerson,
   reports,
   onReport,
+  onDeleteReport,
   notes,
   onNotes,
 }: {
@@ -71,13 +79,19 @@ export default function PatientPortal({
   onExit: () => void;
   reports: Report[];
   onReport: (report: Report) => void;
+  onDeleteReport?: (id: string) => void;
   visitor?: Visitor | null;
+  /** Edits made to the demo profile when nobody answered the questions. */
+  guest?: Visitor | null;
+  onPerson?: (person: Visitor) => void;
 }) {
+  const owner = visitor ? `site-${visitor.name}` : 'guest';
   const [section, setSection] = useState<Section>('Meu cuidado');
   const [history, setHistory] = useState(false);
   const [jumpToAge, setJumpToAge] = useState(false);
   const menu = useSideMenu();
   const [contact, setContact] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [spot, setSpot] = useState<{ part: RecordPart; key: number } | null>(null);
   useEffect(() => {
     if (spot)
@@ -85,13 +99,21 @@ export default function PatientPortal({
         .getElementById(`parte-${spot.part}`)
         ?.scrollIntoView({ behavior: 'instant', block: 'start' });
   }, [spot]);
-  const [read, setRead] = useState(false);
+  const [read, setRead] = usePersisted(`avisos:${owner}`, false);
   const [planning, setPlanning] = useState<string | null>(null);
   const [newReminder, setNewReminder] = useState<string | null>(null);
-  const [reminders, setReminders] = useState<PatientEntry[]>([]);
+  const [reminders, setReminders] = usePersisted<PatientEntry[]>(`lembretes:${owner}`, []);
+  const [editingReminder, setEditingReminder] = useState<PatientEntry | null>(null);
+  const reminderActions = {
+    onEdit: (entry: PatientEntry) => setEditingReminder(entry),
+    onDelete: (entry: PatientEntry) => {
+      setReminders((list) => list.filter((item) => item.id !== entry.id));
+      notifyAction(`Lembrete “${entry.title}” apagado.`);
+    },
+  };
   // Signs marked in "Tipos de câncer" and not saved yet: line -> marked or not.
-  const [draft, setDraft] = useState<Record<string, boolean>>({});
-  const [place, setPlace] = useState<Place | null>(visitor?.place ?? defaultPlace);
+  const [draft, setDraft] = usePersisted<Record<string, boolean>>(`sinais:${owner}`, {});
+  const [place, setPlace] = useState<Place | null>((visitor ?? guest)?.place ?? defaultPlace);
   const [noted, setNoted] = useState<{ key: number } | null>(null);
   useEffect(() => resetPageTint, []);
   useEffect(() => {
@@ -108,6 +130,9 @@ export default function PatientPortal({
       .join('\n')
       .trim();
     onNotes({ ...notes, symptoms });
+    notifyAction(
+      `Sintomas do resumo atualizados: ${fresh.length} adicionado(s), ${unsaved.filter(([, on]) => !on).length} removido(s).`,
+    );
     setDraft({});
     setNoted({ key: Date.now() });
   };
@@ -121,18 +146,20 @@ export default function PatientPortal({
         </button>
       </main>
     );
-  const { patient, exams, isExample } = record;
+  const { exams, isExample } = record;
+  const patient = guest && isExample ? { ...record.patient, ...ownPatient(guest) } : record.patient;
+  const person: Visitor = visitor ??
+    guest ?? {
+      name: patient.name,
+      age: patient.age,
+      place: defaultPlace,
+      role: 'patient',
+      gender: { kind: 'feminino', other: '' },
+    };
   const unit = units.find((item) => item.id === patient.unitId) ?? {
     name: 'Unidade de saúde a confirmar',
   };
   const firstName = patient.name.split(/\s+/)[0];
-  const initials = visitor
-    ? visitor.name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase())
-        .join('')
-    : patient.initials;
   const pending = isExample && patient.status !== 'em-dia';
   const go = (next: Section, jump = false) => {
     setNewReminder(null);
@@ -302,13 +329,21 @@ export default function PatientPortal({
             <HelpCircle size={18} />
             Sobre a plataforma
           </button>
-          <div className="user-profile">
-            <span className="user-avatar">{initials}</span>
+          <button
+            className="user-profile"
+            onClick={() => {
+              menu.setOpen(false);
+              setEditing(true);
+            }}
+          >
+            <Avatar name={person.name} photo={person.photo} className="user-avatar" />
             <div>
-              <strong>{visitor?.name ?? patient.name}</strong>
-              <small>{visitor?.age ?? patient.age} anos · paciente</small>
+              <strong>{person.name}</strong>
+              <small>{person.age} anos · paciente</small>
             </div>
-          </div>
+            <Pencil size={16} aria-hidden="true" />
+            <span className="sr-only">Editar meus dados</span>
+          </button>
         </div>
       </aside>
       <div className="main-shell">
@@ -334,15 +369,18 @@ export default function PatientPortal({
         </header>
         <main id="patient-main" className="portal-main" tabIndex={-1}>
           <div className="portal-greeting">
-            <span className="user-avatar">{initials}</span>
+            <Avatar name={person.name} photo={person.photo} className="user-avatar" />
             <div>
               <h1>Olá, {firstName}.</h1>
               <p>{unit.name}</p>
               <p className="muted">
                 {isExample
                   ? `Perfil fictício de ${patient.name}. Os registros abaixo são exemplos.`
-                  : 'Perfil local, sem prontuário vinculado. Suas anotações ficam apenas nesta sessão.'}
+                  : 'Perfil local, sem prontuário vinculado. Suas anotações ficam salvas até você fechar esta aba.'}
               </p>
+              <button className="text-button edit-person" onClick={() => setEditing(true)}>
+                <Pencil size={16} /> Editar foto e dados
+              </button>
             </div>
           </div>
           <div className="portal-content" aria-live="polite">
@@ -362,24 +400,30 @@ export default function PatientPortal({
                 entries={entries}
                 isExample={isExample}
                 notes={notes}
+                owner={owner}
+                place={place}
+                onPlace={setPlace}
                 onNotes={onNotes}
                 person={{
                   name: visitor?.name ?? patient.name,
                   age: visitor?.age ?? patient.age,
-                  sex: visitor ? visitorGender(visitor) : 'Feminino',
+                  sex: visitorGender(person),
                   place: place ? `${place.city} (${place.uf})` : '',
                 }}
                 sent={sentReport}
+                onDelete={sentReport && onDeleteReport ? () => onDeleteReport(reportId) : undefined}
                 onSend={() =>
                   onReport({
                     id: reportId,
                     patientId: visitor ? undefined : patient.id,
                     name: visitor?.name ?? patient.name,
                     age: visitor?.age ?? patient.age,
-                    sex: visitor ? visitorGender(visitor) : 'Feminino',
+                    sex: visitorGender(person),
                     gender: visitor ? (visitor.gender ?? noGender) : undefined,
                     place: place ? `${place.city} (${place.uf})` : '',
-                    symptoms: summarySymptoms(notes),
+                    photo: person.photo,
+                    symptoms: notes.symptoms.trim(),
+                    diary: notes.diary,
                     questions: notes.questions,
                     seen: false,
                   })
@@ -427,13 +471,14 @@ export default function PatientPortal({
                   {nextStep}
                   {appointments}
                 </div>
-                <PatientAgenda entries={entries} />
+                <PatientAgenda entries={entries} {...reminderActions} />
               </>
             )}
             {section === 'Prevenção' && (
               <PreventionTests
+                key={`${person.age}-${person.gender?.kind}`}
                 age={visitor?.age ?? patient.age}
-                sex={visitor ? sexFrom(visitor.gender) : 'feminino'}
+                sex={sexFrom(person.gender)}
                 place={place}
                 onPlace={setPlace}
                 unit={unit.name}
@@ -500,6 +545,7 @@ export default function PatientPortal({
                 </section>
                 <div id="parte-consultas">
                   <PatientAgenda
+                    {...reminderActions}
                     key={newReminder ?? 'agenda'}
                     entries={entries}
                     initialDay={newReminder}
@@ -626,7 +672,13 @@ export default function PatientPortal({
           </footer>
         </main>
       </div>
-      {history && <PatientHistoryDialog patient={patient} onClose={() => setHistory(false)} />}
+      {history && (
+        <PatientHistoryDialog
+          patient={patient}
+          diary={notes.diary ?? []}
+          onClose={() => setHistory(false)}
+        />
+      )}
       {planning && (
         <ReminderDialog
           title={planning}
@@ -636,6 +688,7 @@ export default function PatientPortal({
             setReminders([
               ...reminders.filter((item) => item.title !== planning || item.date !== date),
               {
+                id: `lembrete-${Date.now()}`,
                 date,
                 title: planning,
                 detail: 'Lembrete para procurar a unidade.',
@@ -645,6 +698,31 @@ export default function PatientPortal({
             setPlanning(null);
             goRecord('consultas');
             setNewReminder(date);
+            notifyAction(
+              `Lembrete “${planning}” criado para ${date.split('-').reverse().join('/')}.`,
+            );
+          }}
+        />
+      )}
+      {editingReminder && (
+        <ReminderEditor
+          entry={editingReminder}
+          onClose={() => setEditingReminder(null)}
+          onSave={(entry) => {
+            setReminders((list) => list.map((item) => (item.id === entry.id ? entry : item)));
+            setEditingReminder(null);
+            notifyAction(`Lembrete “${entry.title}” editado.`);
+          }}
+        />
+      )}
+      {editing && (
+        <ProfileDialog
+          visitor={person}
+          onClose={() => setEditing(false)}
+          onSave={(next) => {
+            onPerson?.(next);
+            setPlace(next.place);
+            setEditing(false);
           }}
         />
       )}

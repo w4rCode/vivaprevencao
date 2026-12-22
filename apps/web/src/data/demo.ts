@@ -16,7 +16,7 @@ const firstNames = [
   'Carlos',
   'Helena',
   'Beatriz',
-  'Paulo',
+  'Pedro',
   'Sandra',
   'João',
   'Fernanda',

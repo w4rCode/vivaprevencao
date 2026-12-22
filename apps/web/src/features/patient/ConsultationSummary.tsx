@@ -1,10 +1,13 @@
 import { Check, Mail, MessageCircle, Printer, Send, Share2 } from 'lucide-react';
 import type { ExamEvent, Patient } from '../../types';
+import type { Place } from './CityPicker';
 import type { PatientEntry } from './PatientAgenda';
 import { statusLabels } from '../../data/demo';
 import './summary.css';
 import SymptomDiary from './SymptomDiary';
-import { summarySymptoms, type SymptomEntry } from './symptomDiary';
+import { summarySymptoms, type SymptomEntry } from './diaryRecords';
+import { notifyAction } from '../../components/ActionNotice';
+import { useRef } from 'react';
 
 export interface SummaryPerson {
   name: string;
@@ -32,6 +35,10 @@ export default function ConsultationSummary({
   person,
   sent,
   onSend,
+  onDelete,
+  owner,
+  place,
+  onPlace,
 }: {
   patient: Patient;
   exams: ExamEvent[];
@@ -43,10 +50,19 @@ export default function ConsultationSummary({
   person?: SummaryPerson;
   sent?: ConsultationNotes;
   onSend?: () => void;
+  onDelete?: () => void;
+  owner?: string;
+  place?: Place | null;
+  onPlace?: (place: Place | null) => void;
 }) {
   const symptoms = summarySymptoms(notes);
+  const beforeEdit = useRef('');
   const empty = !symptoms && !notes.questions.trim();
-  const upToDate = !!sent && sent.symptoms === symptoms && sent.questions === notes.questions;
+  const upToDate =
+    !!sent &&
+    sent.symptoms === notes.symptoms.trim() &&
+    sent.questions === notes.questions &&
+    JSON.stringify(sent.diary ?? []) === JSON.stringify(notes.diary ?? []);
   const who = person ?? { name: patient.name, age: patient.age, sex: 'Não informado', place: '' };
   const intro = `${who.name}, ${who.age} anos, sexo ${who.sex.toLowerCase()}${
     who.place ? `, mora em ${who.place}` : ''
@@ -96,7 +112,7 @@ export default function ConsultationSummary({
         </p>
         <p className="muted">
           Use exemplos fictícios nesta demonstração. Nada sai do seu navegador, e tudo é apagado ao
-          atualizar a página.
+          fechar esta aba.
         </p>
         <label htmlFor="summary-symptoms">Sintomas e observações que quero relatar</label>
         <p className="summary-intro">{intro}</p>
@@ -104,6 +120,13 @@ export default function ConsultationSummary({
           id="summary-symptoms"
           rows={8}
           value={notes.symptoms}
+          onFocus={(event) => {
+            beforeEdit.current = event.target.value;
+          }}
+          onBlur={(event) => {
+            if (beforeEdit.current !== event.target.value)
+              notifyAction('Anotações dos sintomas editadas no resumo.');
+          }}
           onChange={(event) => onNotes({ ...notes, symptoms: event.target.value })}
           placeholder="Descreva livremente todos os sintomas, um por linha…"
         />
@@ -112,11 +135,24 @@ export default function ConsultationSummary({
           id="summary-questions"
           rows={4}
           value={notes.questions}
+          onFocus={(event) => {
+            beforeEdit.current = event.target.value;
+          }}
+          onBlur={(event) => {
+            if (beforeEdit.current !== event.target.value)
+              notifyAction('Perguntas para a consulta editadas no resumo.');
+          }}
           onChange={(event) => onNotes({ ...notes, questions: event.target.value })}
           placeholder="O que gostaria de perguntar à equipe?"
         />
       </div>
-      <SymptomDiary entries={notes.diary ?? []} onChange={(diary) => onNotes({ ...notes, diary })} />
+      <SymptomDiary
+        entries={notes.diary ?? []}
+        owner={owner}
+        place={place}
+        onPlace={onPlace}
+        onChange={(diary) => onNotes({ ...notes, diary })}
+      />
       <div className="summary-print-notes">
         <h3>Sintomas e observações relatados pela pessoa</h3>
         {notes.symptoms.trim() && <p className="summary-intro">{intro}</p>}
@@ -170,6 +206,25 @@ export default function ConsultationSummary({
         enviado aparece só na área da equipe deste mesmo navegador.
       </p>
       <div className="summary-no-print">
+        <div className="diary-actions">
+          <button
+            className="text-button"
+            disabled={!symptoms && !notes.questions.trim()}
+            onClick={() => {
+              onNotes({ symptoms: '', questions: '', diary: [] });
+              notifyAction(
+                'Anotações e diário do resumo apagados. O relato já enviado, se houver, permanece separado.',
+              );
+            }}
+          >
+            Limpar anotações do resumo
+          </button>
+          {onDelete && (
+            <button className="text-button" onClick={onDelete}>
+              Excluir relato enviado
+            </button>
+          )}
+        </div>
         {onSend && (
           <div className="summary-send">
             <button className="button primary" disabled={empty || upToDate} onClick={onSend}>

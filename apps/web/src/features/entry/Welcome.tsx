@@ -1,3 +1,4 @@
+import { properName } from '../../components/properName';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, HeartHandshake, Minus, Plus, Stethoscope } from 'lucide-react';
 import Brand from '../../components/Brand';
@@ -13,11 +14,12 @@ export interface Visitor {
   place: Place;
   role: Role;
   gender?: Gender;
+  photo?: string;
 }
 
 export const visitorGender = (visitor?: Visitor | null) => genderLabel(visitor?.gender);
 
-const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
+const firstName = (name: string) => properName(name).split(' ')[0] ?? '';
 
 export default function Welcome({
   start,
@@ -52,7 +54,7 @@ export default function Welcome({
     if (step < 3) setStep(step + 1);
     else
       onDone({
-        name: name.trim(),
+        name: properName(name),
         age,
         place: place ?? defaultPlace,
         role: role!,

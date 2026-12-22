@@ -174,7 +174,7 @@ export const stories: Record<string, PatientStory> = {
     exam: 'Avaliação da boca',
     symptoms: ['Ferida na lateral da língua há 3 semanas', 'Fuma há 20 anos'],
     story:
-      'Paulo foi ao dentista da UBS por causa de um dente. O dentista viu uma ferida na língua que não sarava e pediu biópsia.',
+      'Pedro foi ao dentista da UBS por causa de um dente. O dentista viu uma ferida na língua que não sarava e pediu biópsia.',
     discovery: 'sintoma',
     now: 'Aguarda a biópsia. Também foi chamado para o grupo de tratamento do tabagismo.',
     sessions: [
@@ -421,4 +421,4 @@ export const stories: Record<string, PatientStory> = {
   },
 };
 
-export const maleNames = new Set(['José', 'Carlos', 'Paulo', 'João', 'Marcos', 'Antônio']);
+export const maleNames = new Set(['José', 'Carlos', 'Pedro', 'João', 'Marcos', 'Antônio']);

@@ -1,6 +1,7 @@
+import type { Patient } from '../../types';
 import { describe, expect, it } from 'vitest';
 import { patients } from '../../data/demo';
-import { byUrgency, examsOf, symptomsOf, urgencyOf } from './intake';
+import { byUrgency, examsOf, symptomsOf, urgencyOf, mixedByUrgency } from './intake';
 
 const find = (id: string) => patients.find((p) => p.id === id)!;
 const report = {
@@ -32,5 +33,25 @@ describe('o que cada paciente preencheu', () => {
     expect(urgencyOf(find('VP-1001'))).toBe('media');
     expect(urgencyOf(find('VP-1001'), report)).toBe('alta');
     expect([...patients].sort(byUrgency([report]))[0].id).toBe('VP-1001');
+  });
+});
+
+describe('lista curta de acompanhamentos', () => {
+  const levels = (list: Patient[]) => list.map((patient) => urgencyOf(patient));
+  it('mostra 3 páginas com urgência alta, média e baixa, nessa ordem', () => {
+    const list = mixedByUrgency(patients, []);
+    expect(levels(list)).toEqual([
+      ...Array(5).fill('alta'),
+      ...Array(5).fill('media'),
+      ...Array(5).fill('baixa'),
+    ]);
+  });
+  it('completa com os outros níveis quando falta um e não repete ninguém', () => {
+    const open = patients.filter((patient) => patient.status !== 'em-dia');
+    const list = mixedByUrgency(open, []);
+    expect(new Set(list.map((patient) => patient.id)).size).toBe(15);
+    expect(levels(list)).not.toContain('baixa');
+    expect(mixedByUrgency(patients.slice(0, 4), [])).toHaveLength(4);
+    expect(mixedByUrgency([], [])).toEqual([]);
   });
 });

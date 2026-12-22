@@ -105,7 +105,7 @@ export default function PreventionTests({
                 </span>
               </label>
               <fieldset>
-                <legend>Sexo ao nascer</legend>
+                <legend>Sexo</legend>
                 <Choice
                   name="sexo"
                   value={sex}
@@ -141,7 +141,7 @@ export default function PreventionTests({
                 </div>
               )}
               <p className="muted">
-                {!startSex && 'Você não informou o sexo ao nascer: confira a opção acima. '}
+                {!startSex && 'Você não informou o sexo: confira a opção acima. '}
                 Pode mudar a idade para ver os exames de alguém da família. Homens trans e pessoas
                 não binárias com colo do útero ou mamas seguem as idades do sexo feminino.
               </p>

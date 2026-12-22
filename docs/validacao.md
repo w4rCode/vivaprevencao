@@ -5,7 +5,7 @@
 - Nome informado gera perfil local vazio; nome coincidente com pessoa fictícia também não vincula registros. Sem nome (visitante), o exemplo de Maria permanece identificado como fictício.
 - Aviso discreto de dados de exemplo fictícios em todas as telas pela raiz da aplicação.
 - Resumo com sintomas livres, perguntas, exames, pendências e datas do perfil correto; impressão A4 sem navegação ou campos de edição, preservando textos longos e quebras de linha. Documento distingue anotações de registros fictícios, sem interpretação clínica e sem envio externo.
-- `npm run build`: aprovado. `npm test`: 29 testes aprovados, incluindo isolamento de identidade, ausência de registros herdados e escape de texto no resumo.
+- `npm run build`: aprovado. `npm test`: 50 testes aprovados, incluindo isolamento de identidade, ausência de registros herdados e escape de texto no resumo.
 - Conferido no navegador: entrada como Pessoa Exemplo (50 anos), perfil vazio, aba do resumo, dois sintomas fictícios e uma pergunta refletidos na prévia. Impressão física não foi executada.
 
 ## Atualização: calendário e testes de prevenção

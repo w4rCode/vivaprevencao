@@ -5,10 +5,14 @@ import { units } from '../../data/demo';
 import { formatDate } from './selectors';
 import type { Patient } from '../../types';
 import { ExamList, SymptomList, UrgencyBadge } from './PatientIntake';
-import { examsOf, symptomsOf, urgencyOf } from './intake';
+import { examsOf, reportSymptoms, symptomsOf, urgencyOf } from './intake';
 import ClosePatient from './ClosePatient';
 import type { Closing } from './closing';
 import { lines, type Report } from '../reports/types';
+import { careContext } from './careContext';
+import { diaryOf } from '../../data/diaries';
+import SymptomHistory from '../patient/SymptomHistory';
+import type { SymptomEntry } from '../patient/diaryRecords';
 
 export default function PatientHistoryDialog({
   patient,
@@ -17,21 +21,33 @@ export default function PatientHistoryDialog({
   report,
   closing,
   onClosing,
+  onEdit,
+  feedback,
+  diary = report?.diary ?? diaryOf(patient.id),
 }: {
   patient: Patient;
   report?: Report;
   closing?: Closing;
   onClosing?: (closing: Closing | null) => void;
+  onEdit?: () => void;
+  feedback?: string;
+  diary?: SymptomEntry[];
   onClose: () => void;
   tinted?: boolean;
 }) {
+  const context = careContext(patient, report);
   return (
     <Dialog
       title="Histórico de acompanhamento"
       onClose={() => onClose()}
       wide
-      className={tinted ? `tinted tint-${patient.status}` : ''}
+      className={`history-dialog ${tinted ? `tinted tint-${patient.status}` : ''}`}
     >
+      {feedback && (
+        <p className="dialog-action-feedback" role="status">
+          {feedback}
+        </p>
+      )}
       <div className="patient-summary">
         <PatientAvatar patient={patient} />
         <div>
@@ -51,13 +67,24 @@ export default function PatientHistoryDialog({
           </span>
         )}
       </div>
+      <section className="story">
+        <h4>{context.label}</h4>
+        <p>{context.text}</p>
+        <small className="muted">
+          Contexto fictício para demonstrar a continuidade do cuidado.
+        </small>
+      </section>
       {!patient.story && (
         <section className="story">
           <div className="story-facts">
             {!report && (
               <div>
                 <h5>Sintomas relatados</h5>
-                <SymptomList items={symptomsOf(patient)} />
+                {symptomsOf(patient).length ? (
+                  <SymptomList items={symptomsOf(patient)} />
+                ) : (
+                  <p className="muted">{context.label}</p>
+                )}
               </div>
             )}
             <div>
@@ -77,8 +104,8 @@ export default function PatientHistoryDialog({
             <div>
               <h5>O que relatou</h5>
               <ul>
-                {(lines(report.symptoms).length
-                  ? lines(report.symptoms)
+                {(reportSymptoms(report).length
+                  ? reportSymptoms(report)
                   : ['Nenhum sintoma informado']
                 ).map((line, i) => (
                   <li key={i}>{line}</li>
@@ -137,6 +164,14 @@ export default function PatientHistoryDialog({
           </ol>
         </section>
       )}
+      <section className="story">
+        <h4>Diário de sintomas</h4>
+        {diary.length ? (
+          <SymptomHistory entries={diary} />
+        ) : (
+          <p className="muted">Nenhum sintoma anotado no diário.</p>
+        )}
+      </section>
       <h5 className="timeline-title">Registros da unidade</h5>
       <div className="timeline">
         {patient.timeline.map((event, i) => (
@@ -158,6 +193,11 @@ export default function PatientHistoryDialog({
         <ShieldCheck size={15} />
         Histórico somente para consulta. Nenhuma informação constitui diagnóstico.
       </p>
+      {onEdit && (
+        <button className="button secondary" onClick={onEdit}>
+          Editar paciente
+        </button>
+      )}
       {onClosing && <ClosePatient name={patient.name} closing={closing} onChange={onClosing} />}
       <button className="button primary close-record" onClick={() => onClose()}>
         Fechar histórico
