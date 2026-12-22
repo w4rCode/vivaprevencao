@@ -40,13 +40,6 @@ Um site com os dois lados do cuidado: a pessoa se informa e registra o que sente
 
 O botão **Leitura**, presente em todas as telas, aumenta o texto e o contraste e simplifica o visual.
 
-## Como experimentar
-
-1. Responda às quatro perguntas ou clique em **Entrar como visitante**.
-2. Em **Meu cuidado**, toque em **Quais exames de prevenção são para você?** e escolha outras idades para comparar.
-3. Em **Tipos de câncer**, marque um sinal e clique em **Salvar sintomas**. Depois, em **Resumo para a UBS**, clique em **Enviar para a equipe da UBS**.
-4. Clique em **Sair**, entre em **Cuidado em equipe** e abra **Relatos dos pacientes** para ver o que você enviou.
-
 ## Por que é relevante para a saúde pública
 
 O SUS já oferece exames que ajudam a descobrir o câncer cedo. Falta a ponte: a pessoa saber o que fazer e a UBS conseguir acompanhar quem precisa. O VivaPrevenção mostra como uma ferramenta simples, que abre no celular e não precisa de instalação, pode orientar a população e ajudar a equipe a não perder ninguém de vista.
@@ -77,7 +70,16 @@ As informações de saúde, os hospitais e as cidades vêm do INCA, do Ministér
 - O que a pessoa escreve fica só na aba do navegador e é apagado quando ela é fechada. As exceções são a cidade, usada na busca do Google Maps, e o resumo, se a própria pessoa decidir compartilhar.
 - As áreas do paciente e da equipe são uma demonstração, sem controle de acesso. Por isso, esta versão não deve receber dados reais.
 
-## Rodar no computador
+## Como usar
+
+### No site
+
+1. Responda às quatro perguntas ou clique em **Entrar como visitante**.
+2. Em **Meu cuidado**, toque em **Quais exames de prevenção são para você?** e escolha outras idades para comparar.
+3. Em **Tipos de câncer**, marque um sinal e clique em **Salvar sintomas**. Depois, em **Resumo para a UBS**, clique em **Enviar para a equipe da UBS**.
+4. Clique em **Sair**, entre em **Cuidado em equipe** e abra **Relatos dos pacientes** para ver o que você enviou.
+
+### Rodar no computador
 
 Requer Node.js 20.19+ ou 22.12+.
 
