@@ -57,7 +57,6 @@ O SUS já oferece exames que ajudam a descobrir o câncer cedo. Falta a ponte: a
 - **CSS próprio**, responsivo, com ícones Lucide
 - **WebGL** no fundo animado da entrada, desligado para quem prefere menos movimento
 - **Vitest:** 50 testes, que cobrem as regras de prevenção, o diário, a lista da equipe e o resumo
-- **Google Maps** incorporado para mapa e rota
 
 O site é 100% estático: não usa servidor de aplicação, banco de dados nem login.
 
@@ -71,7 +70,7 @@ apps/web/src/
 
 ## Fontes
 
-As informações de saúde, os hospitais e as cidades vêm do INCA, do Ministério da Saúde e do IBGE, consultados em 21/12/2026. Os links estão em [docs/fontes-prevencao.md](docs/fontes-prevencao.md). O conteúdo não passou por revisão de um profissional de saúde.
+As informações de saúde, os hospitais e as cidades vêm do INCA, do Ministério da Saúde e do IBGE, consultados em 21/12/2026. O mapa e a rota são do Google Maps. Os links estão em [docs/fontes-prevencao.md](docs/fontes-prevencao.md). O conteúdo não passou por revisão de um profissional de saúde.
 
 ## Privacidade
 
